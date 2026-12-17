@@ -1,259 +1,108 @@
-# Design System Master File
+# Tasarım sistemi: "Mürekkep ve fosfor"
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
+> Sayfaya özel bir kural gerekirse `design-system/pages/<sayfa>.md` dosyasına yazılır ve bu dosyayı ezer.
+> Uygulama: `CorporateWebsite/wwwroot/Content/SiteLayout/css/tema.css` (site), `Content/AdminLayout/css/panel.css` (panel),
+> yazı tipleri `Content/SiteLayout/fonts/fonts.css`, açık/koyu geçişi `Content/tema-gecis.js`.
 
----
+**Konu:** Yazılım ve dijital ajans (web, mobil, eski sistemlerin yenilenmesi, bakım).
+**Okur:** Yazılım ortağı arayan KOBİ ve kurum karar vericileri.
+**Sayfanın işi:** "Bu ekip işimi yapabilir" dedirtip iletişim formuna yönlendirmek.
+**Güncelleme:** 2026-12-18. Önceki "Soft UI" (pastel mavi, Poppins + Open Sans) temasının yerini aldı.
 
-**Project:** Kurumsal Web
-**Generated:** 2026-11-05 15:42:12
-**Category:** B2B Service
-**Design Dials:** Motion 3/10 (Subtle) | Density 4/10 (Standard)
+Kullanılan skill'ler: `frontend-design` (yön ve öz eleştiri), `ui-ux-pro-max` (erişilebilirlik kontrol listesi;
+önerdiği "mavi + turuncu SaaS + Plus Jakarta" kalıbı bilerek alınmadı), `emil-design-eng` (etkileşim ayrıntıları),
+`canvas-design` (yazı tipi kaynağı).
 
----
+## Fikir
 
-## Global Rules
+Sarı, kod editöründeki **seçim vurgusu ve imleç**ten geliyor. Bu yüzden yalnızca anlamı olan yerlerde kullanılır:
 
-### Color Palette
+1. Hero başlığının sonundaki imleç (sayfadaki tek orkestre hareket)
+2. Alt taraftaki çağrı bandı
+3. Bağlantı vurgusu (`.kw-link` altı çizgisi, üzerine gelince fosforlu kalem gibi dolar)
+4. Metin seçimi (`::selection`), etkin menü çizgisi, odak halkası (koyu temada)
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0F172A` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#334155` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#0369A1` | `--color-accent` |
-| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#F8FAFC` | `--color-background` |
-| Foreground | `#020617` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#020617` | `--color-card-foreground` |
-| Muted | `#E8ECF1` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E2E8F0` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#0F172A` | `--color-ring` |
+Geri kalan her şey sessiz: kâğıt zemin, mürekkep metin, ince çizgiler.
 
-**Color Notes:** Professional navy + blue CTA
+## Renkler
 
-### Typography
+| Ad | Açık | Koyu | Rol |
+|---|---|---|---|
+| Kâğıt `--paper` | `#F4F5F7` | `#10132B` | sayfa zemini |
+| Yüzey `--surface` | `#FFFFFF` | `#171B38` | form, kutu |
+| Mürekkep `--ink` | `#171A3A` | `#F3F4FA` | başlık, birincil düğme (açıkta) |
+| Metin `--text` | `#2A2E4A` | `#D9DCEA` | gövde |
+| Arduvaz `--muted` | `#575D73` | `#A3A8C3` | ikincil metin |
+| Çizgi `--line` | `#DCDFE6` | `#2B3060` | ayırıcı |
+| Fosfor `--signal` | `#FFD43B` | `#FFD43B` | vurgu (üstüne yalnızca `#171A3A` yazılır) |
+| Bant `--band` | `#171A3A` | `#0A0C1F` | alt bilgi |
 
-- **Heading Font:** Poppins
-- **Body Font:** Open Sans
-- **Mood:** modern, professional, clean, corporate, friendly, approachable
-- **Google Fonts:** [Poppins + Open Sans](https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap)
+Koyu temada birincil düğme sarı olur (`--btn`). Bütün metin/zemin çiftleri ≥ 4.5:1, form sınırları ≥ 3:1;
+ölçülen değerler `tema.css` içinde her token'ın yanında yazılı.
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+**Yasak:** sarı üzerine beyaz yazı, açık zeminde sarı metin, mor/pembe gradyan, gradyan dolgu.
+
+## Yazı
+
+- **Bricolage Grotesque 700:** bütün başlıklar. Büyük boyda sıkı aralık (−0.02 / −0.035em).
+- **Instrument Sans 400/700 + italik:** gövde, düğme, menü, form.
+- Tek dosyalar woff2, Latin + Latin Extended alt kümesi (Türkçe karakterlerin tamamı). Kaynak `canvas-design`
+  skill'indeki OFL dosyaları, lisanslar `fonts/OFL-*.txt`.
+- Ölçek: 17 px taban, 1.333 oran (`--step--1` … `--step-5`). Hero 44–72 px, sayfa başlığı 38–54 px.
+- Satır uzunluğu ≤ 68ch (`--measure`). Başlıklar `text-wrap: balance`.
+- BÜYÜK HARFLİ etiket, başlık üstü "eyebrow" rozeti, başlıkta tek kelimeyi renklendirme **yok**.
+
+## Düzen
+
+- Her şey sola hizalı. Bölüm başlığı solda, kısa açıklama sağda (`.kw-section-head`, ≥ 992 px iki sütun).
+- **Hizmetler** kart ızgarası değil, çizgili liste (`.kw-services`): işaret | başlık | açıklama.
+  Numara kullanılmaz; hizmetler bir sıra değildir.
+- **Blog kartı** kutusuz (`.kw-post`): görsel, meta, başlık, özet. Görsel yoksa mürekkep zeminde başlığın ilk harfi + imleç.
+- Hero: metin solda, slayt görseli sağda (görsel yoksa tek sütun). Slaytlar kendiliğinden dönmez.
+- Köşeler: 6 px (düğme, giriş alanı), 10 px (görsel, kutu). Hap biçimi yok. Gölge yalnızca çerez bandında.
+
+```
+ Kodhane Yazılım            Ana sayfa  Hakkımızda  Hizmetlerimiz  Blog  İletişim  [◐]
+                                ‾‾‾‾‾‾‾‾ (etkin: sarı çizgi)
+ İşinizi yürüten                                  ┌──────────────┐
+ yazılımlar▌                                      │  slayt görseli│
+ Web ve mobil uygulamaları ...                    └──────────────┘
+ [Projenizi anlatın]  Neler yaptığımıza bakın     ▬ ─            [‹][›]
+
+ Hizmetlerimiz                      Çoğu projede bu işlerin birkaçı...
+ ─────────────────────────────────────────────────────────────────
+ [</>]  Web uygulamaları            Müşteri portalları, rezervasyon...
+ ─────────────────────────────────────────────────────────────────
+ ████████████████ sarı bant: "Aklınızdaki yazılımı konuşalım" ████████
+ ████████████████ mürekkep alt bilgi █████████████████████████████████
 ```
 
-### Spacing Variables
+## Hareket
 
-*Density: 4/10 — Standard*
+- Tek orkestre an: hero başlığı, açıklama ve düğmeler 70 ms arayla yükselir (560 ms), imleç dört kez yanıp söner, sonra sabit kalır.
+- Her bölümde/kartta kaydırma animasyonu **yok** (AOS kaldırıldı).
+- Eğri `--ease-out: cubic-bezier(.23, 1, .32, 1)`, süre 160–220 ms. `transition: all` yok.
+- Basınca düğmeler `scale(.97)`. Fareyle üzerine gelme efektleri yalnızca `(hover: hover) and (pointer: fine)`.
+- `prefers-reduced-motion: reduce` → bütün animasyonlar kapanır, imleç sabit.
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+## Metin dili
 
-### Shadow Depths
+- Düğme ne olacağını söyler: "Projenizi anlatın", "Mesajı gönder", "Yorumu gönder". "Gönder", "Tıklayın" yok.
+- Cümle düzeni ("Son yazılar", "Mesaj gönderin"); başlık düzeni (Her Kelime Büyük) yok.
+- Bağlantı ve düğme metnine "→" ya da ok simgesi eklenmez.
+- Boş durumlar yön gösterir: ne eksik ve ne yapılabilir.
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+## Panel
 
----
+Aynı token'lar (`panel.css`). Açık temada birincil düğme mürekkep, etkin menü öğesi soluk fosfor zemin + solda
+3 px sarı çizgi; koyu temada birincil düğme sarı. Tablo ve menü grup başlıkları normal yazım. Giriş kartının üstünde
+4 px sarı şerit. Bootstrap 3 bileşenleri token'larla boyanır.
 
-## Component Specs
+## Teslim öncesi kontrol
 
-### Buttons
-
-```css
-/* Primary Button */
-.btn-primary {
-  background: #0369A1;
-  color: #FFFFFF;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0F172A;
-  border: 2px solid #0F172A;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #F8FAFC;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #0F172A;
-  outline: none;
-  box-shadow: 0 0 0 3px #0F172A20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
-
----
-
-## Style Guidelines
-
-**Style:** Accessible & Ethical
-
-**Keywords:** Accessible, inclusive interface, high contrast, large text (16px+), keyboard navigation, screen reader friendly, accessibility standards aware, focus state, semantic
-
-**Best For:** Government, healthcare, education, inclusive products, large audience, legal compliance, public
-
-**Key Effects:** Clear focus rings (3-4px), ARIA labels, skip links, responsive design, reduced motion, 44x44px touch targets
-
-### Page Pattern
-
-**Pattern Name:** Trust & Authority + Conversion
-
-- **Conversion Strategy:** Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.
-- **CTA Placement:** Contact Sales / Get Quote (primary) + Nav
-- **Section Order:** Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path
-
----
-
-## Motion
-
-**Scroll Reveal** (Subtle) — Trigger: scroll (viewport enter) | Duration: 300-400ms | Easing: `power1.out`
-
-```js
-gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' } });
-```
-
-**Framework notes:** Requires the ScrollTrigger plugin registered once via gsap.registerPlugin(ScrollTrigger); Use matchMedia('(prefers-reduced-motion: reduce)') to skip non-essential motion and render the final state immediately
-
-- ✅ Keep the y offset small (8-16px) so it reads as a fade, not a slide
-- ❌ Don't reveal below-the-fold content needed for SEO/crawlers as invisible-by-default without a no-JS fallback
-- ⚡ toggleActions 'play none none reverse' avoids re-triggering on every scroll direction change
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Playful design
-- ❌ Hidden credentials
-- ❌ AI purple/pink gradients
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
-
----
-
-## Tema: Soft UI + koyu mod (2026-11-05 güncellemesi)
-
-Yukarıdaki lacivert ağırlıklı palet yerine **açık, yumuşak (Soft UI Evolution)** bir varsayılan tema ve isteğe bağlı **koyu mod** kullanılır. Uygulama: `Content/SiteLayout/css/tema.css` (site), `Content/AdminLayout/css/panel.css` (panel), geçiş: `Content/tema-gecis.js`.
-
-- Tema `<html data-theme="light|dark">` ile seçilir; varsayılan **açık**. Kullanıcının seçimi `localStorage` (`kw-tema`) ile saklanır, betik `<head>` içinde CSS'ten sonra **defer olmadan** yüklenir (yanıp sönme olmaz, inline script yok → CSP uyumlu).
-- Bileşenler yalnızca anlamsal token kullanır; koyu mod sadece token değerlerini değiştirir.
-
-| Token | Açık | Koyu |
-|---|---|---|
-| `--bg` | `#F6F8FB` | `#0B1220` |
-| `--surface` | `#FFFFFF` | `#131D2E` |
-| `--text` | `#1E293B` | `#DCE4EE` |
-| `--heading` | `#0F172A` | `#F4F7FB` |
-| `--muted` | `#526077` | `#9AA9BD` |
-| `--border` | `#E3E8EF` | `#24324A` |
-| `--accent` | `#0369A1` | `#5BC0F2` |
-| `--on-accent` | `#FFFFFF` | `#06243A` |
-| `--accent-soft` | `#E6F2FB` | `rgba(91,192,242,.12)` |
-
-- Köşeler: 8 / 12 / 16–18 px, düğmeler hap (pill) biçiminde. Gölgeler iki katmanlı ve hafif.
-- Ölçülen kontrastlar (metin/zemin): tüm çiftler ≥ 4.5:1 (en düşük: açık temada panel grup başlığı 5.5:1).
-- Koyu modda harita iframe'i CSS filtresiyle koyulaştırılır; Jodit editörü `jodit_theme_dark` + panel token'larıyla eşlenir.
+- [ ] Metin/zemin ≥ 4.5:1, form sınırları ≥ 3:1 (iki tema)
+- [ ] Görünür odak: açıkta mürekkep, koyuda ve sarı bantta uygun renk
+- [ ] 375 / 768 / 1024 / 1440 px; yatay kaydırma yok; sabit başlık içeriği örtmüyor
+- [ ] Dokunma hedefleri ≥ 44 px
+- [ ] Hareket azaltma açıkken animasyon yok
+- [ ] Simgeler tek setten (Bootstrap Icons), emoji yok

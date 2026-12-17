@@ -27,7 +27,7 @@
 
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute("content", tema === "dark" ? "#0B1220" : "#F6F8FB");
+            meta.setAttribute("content", tema === "dark" ? "#10132B" : "#F4F5F7");
         }
 
         // Düğmelerin durumunu ve erişilebilir adını güncelle

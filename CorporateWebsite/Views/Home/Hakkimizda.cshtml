@@ -11,16 +11,16 @@
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-lg-5">
-                <div class="kw-about-media">
+                <figure class="kw-about-media">
                     <img src="/Content/SiteLayout/assets/img/why-us-640.jpg" srcset="/Content/SiteLayout/assets/img/why-us-640.jpg 640w, /Content/SiteLayout/assets/img/why-us.jpg 1024w" sizes="(min-width: 992px) 540px, calc(100vw - 32px)" alt="@unvan ekibi ofiste birlikte çalışırken" width="640" height="480">
-                </div>
+                </figure>
             </div>
             <div class="col-lg-7">
                 @if (string.IsNullOrWhiteSpace(Model?.Aciklama))
                 {
                     <div class="kw-empty">
-                        <i class="bi bi-building" aria-hidden="true"></i>
-                        Kurumsal tanıtım metnimiz hazırlanıyor.
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        Ekibimizi anlatan metin hazırlanıyor. Bu arada <a href="/Hizmetlerimiz">hizmetlerimize</a> göz atabilirsiniz.
                     </div>
                 }
                 else
@@ -29,9 +29,9 @@
                         @Html.Raw(HtmlTemizleyici.Temizle(Model.Aciklama))
                     </div>
                 }
-                <div class="d-flex flex-wrap gap-2 mt-4">
-                    <a class="kw-btn kw-btn-primary" href="/Iletisim">Bizimle Çalışın <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                    <a class="kw-btn kw-btn-outline" href="/Hizmetlerimiz">Hizmetlerimiz</a>
+                <div class="kw-hero-actions mt-5">
+                    <a class="kw-btn kw-btn-primary" href="/Iletisim">Projenizi anlatın</a>
+                    <a class="kw-link" href="/Hizmetlerimiz">Hizmetlerimiz</a>
                 </div>
             </div>
         </div>
