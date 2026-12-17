@@ -283,5 +283,92 @@ namespace CorporateWebsite.Tests
             Assert.AreEqual(GirisDurumu.HataliBilgi, servis.GirisYap(eposta, "yanlis", "10.2.1.2", out a));
             Assert.AreEqual(GirisDurumu.Basarili, servis.GirisYap(eposta, sifre, "10.2.1.3", out a));
         }
+
+        // ---------------------------------------------------------------- Şifre sıfırlama
+
+        private static string BenzersizIp()
+        {
+            return "test-" + Guid.NewGuid().ToString("N");
+        }
+
+        private static void KuyruguBosalt()
+        {
+            while (MailKuyrugu.Okuyucu.TryRead(out _))
+            {
+            }
+        }
+
+        [TestMethod]
+        public void Sifirlama_token_yazar_ve_verilen_adresle_uretilen_baglantiyi_e_posta_kuyruguna_ekler()
+        {
+            var eposta = Benzersiz("r").Replace(" ", "") + "@test.local";
+            db.Admin.Add(new Admin { Eposta = eposta, Sifre = SifreHelper.Hashle("Gecici-Sifre-123"), Yetki = Yetkiler.Editor });
+            db.SaveChanges();
+            KuyruguBosalt();
+
+            string uretilenToken = null;
+            Assert.IsTrue(new YoneticiServisi(db).SifirlamaBaslat("  " + eposta + " ", BenzersizIp(),
+                t => { uretilenToken = t; return "https://www.site.test/Admin/YeniSifre?token=" + t; }));
+
+            using (var taze = VeritabaniTestOrtami.YeniBaglam())
+            {
+                var kayit = taze.Admin.Single(x => x.Eposta == eposta);
+                Assert.AreEqual(SifreHelper.TokenOzeti(uretilenToken), kayit.SifreSifirlamaToken, "Token'ın yalnızca özeti saklanır");
+            }
+
+            // SMTP isteği bekletmez: e-posta kuyrukta, bağlantı ayarlardaki site adresiyle.
+            Assert.IsTrue(MailKuyrugu.Okuyucu.TryRead(out var mail));
+            Assert.AreEqual(eposta, mail.Alici);
+            StringAssert.Contains(mail.Govde, "https://www.site.test/Admin/YeniSifre?token=" + uretilenToken);
+        }
+
+        [TestMethod]
+        public void Sifirlama_ayni_e_posta_icin_IPden_bagimsiz_sinirlanir_ve_hesabin_varligini_belli_etmez()
+        {
+            KuyruguBosalt();
+            var kayitli = Benzersiz("v").Replace(" ", "") + "@test.local";
+            db.Admin.Add(new Admin { Eposta = kayitli, Sifre = SifreHelper.Hashle("Gecici-Sifre-123"), Yetki = Yetkiler.Editor });
+            db.SaveChanges();
+            var kayitsiz = Benzersiz("yok").Replace(" ", "") + "@test.local";
+            var servis = new YoneticiServisi(db);
+
+            foreach (var eposta in new[] { kayitli, kayitsiz })
+            {
+                for (int i = 0; i < YoneticiServisi.SifirlamaLimiti; i++)
+                {
+                    Assert.IsTrue(servis.SifirlamaBaslat(eposta, BenzersizIp(), t => "x"), eposta + " #" + i);
+                }
+                // Her istek farklı IP'den gelse de (bot ağı) e-posta başına sınır devreye girer; kayıtlı/kayıtsız aynı sonuç.
+                Assert.IsFalse(servis.SifirlamaBaslat(eposta, BenzersizIp(), t => "x"), eposta);
+            }
+
+            var gonderilen = 0;
+            while (MailKuyrugu.Okuyucu.TryRead(out _))
+            {
+                gonderilen++;
+            }
+            Assert.AreEqual(YoneticiServisi.SifirlamaLimiti, gonderilen, "Kayıtlı hesaba en fazla limit kadar e-posta gider");
+        }
+
+        [TestMethod]
+        public void Sifirlama_ayni_IPden_farkli_e_postalarla_sinirlanir()
+        {
+            var ip = BenzersizIp();
+            var servis = new YoneticiServisi(db);
+            for (int i = 0; i < YoneticiServisi.SifirlamaLimiti; i++)
+            {
+                Assert.IsTrue(servis.SifirlamaBaslat(Benzersiz("ip").Replace(" ", "") + "@test.local", ip, t => "x"));
+            }
+            Assert.IsFalse(servis.SifirlamaBaslat(Benzersiz("ip").Replace(" ", "") + "@test.local", ip, t => "x"));
+        }
+
+        [TestMethod]
+        public void Giris_kayitli_olmayan_e_postada_hatali_bilgi_doner()
+        {
+            Admin a;
+            Assert.AreEqual(GirisDurumu.HataliBilgi,
+                new YoneticiServisi(db).GirisYap(Benzersiz("yok").Replace(" ", "") + "@test.local", "Bir-Sifre-123", BenzersizIp(), out a));
+            Assert.IsNull(a);
+        }
     }
 }

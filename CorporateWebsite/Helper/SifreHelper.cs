@@ -98,6 +98,30 @@ namespace CorporateWebsite.Helper
             }
         }
 
+        /// <summary>
+        /// Kayıtlı olmayan hesapla giriş denemesinde de gerçek bir doğrulama kadar süre harcar. Böylece yanıt
+        /// süresinden e-postanın kayıtlı olup olmadığı anlaşılamaz (kayıtlı hesapta PBKDF2 ~yüzlerce ms sürer).
+        /// </summary>
+        public static void BosunaDogrula(string sifre)
+        {
+            Dogrula(SahteHash.Value, sifre, out _);
+        }
+
+        private static readonly Lazy<string> SahteHash = new Lazy<string>(() => Hashle(TokenUret()));
+
+        /// <summary>
+        /// Oturum çerezine yazılan damga: kayıtlı şifre hash'inden türetilir. Şifre değişince damga da değişir ve
+        /// eski çerezler (çalınmış olanlar dahil) bir sonraki istekte geçersiz olur. Hash'in kendisi çereze girmez.
+        /// </summary>
+        public static string OturumDamgasi(string kayitliHash)
+        {
+            if (string.IsNullOrEmpty(kayitliHash))
+            {
+                return null;
+            }
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("oturum:" + kayitliHash)), 0, 16).ToLowerInvariant();
+        }
+
         /// <summary>URL'de kullanılabilecek, kriptografik olarak güvenli rastgele token üretir.</summary>
         public static string TokenUret()
         {

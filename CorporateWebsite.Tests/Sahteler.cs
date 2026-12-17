@@ -31,13 +31,18 @@ namespace CorporateWebsite.Tests
             return ctx;
         }
 
-        /// <summary>Çerezden okunmuş gibi, belirtilen yönetici kimliği talebini taşıyan kullanıcı.</summary>
-        public static ClaimsPrincipal Yonetici(string kimlikDegeri)
+        /// <summary>Test yöneticilerinin "veritabanındaki" oturum damgası (şifre değişmediği sürece çerezdekiyle aynı).</summary>
+        public const string TestDamgasi = "test-damgasi";
+
+        /// <summary>Çerezden okunmuş gibi, belirtilen yönetici kimliği ve oturum damgası taleplerini taşıyan kullanıcı.</summary>
+        public static ClaimsPrincipal Yonetici(string kimlikDegeri, string damga = TestDamgasi)
         {
-            return new ClaimsPrincipal(new ClaimsIdentity(new[]
+            var talepler = new List<Claim> { new Claim(Helper.YoneticiOturumu.KimlikTalebi, kimlikDegeri) };
+            if (damga != null)
             {
-                new Claim(Helper.YoneticiOturumu.KimlikTalebi, kimlikDegeri)
-            }, CookieAuthenticationDefaults.AuthenticationScheme));
+                talepler.Add(new Claim(Helper.YoneticiOturumu.DamgaTalebi, damga));
+            }
+            return new ClaimsPrincipal(new ClaimsIdentity(talepler, CookieAuthenticationDefaults.AuthenticationScheme));
         }
 
         public static IFormFile Dosya(string ad, byte[] veri, long? bildirilenBoyut = null)

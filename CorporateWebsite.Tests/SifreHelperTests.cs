@@ -120,5 +120,38 @@ namespace CorporateWebsite.Tests
             Assert.AreEqual(0x01, veri[0], "Sürüm 1: PBKDF2-HMAC-SHA256");
             Assert.IsTrue(hash.Length <= 100, "Admin.Sifre alanı 100 karakter");
         }
+
+        [TestMethod]
+        public void OturumDamgasi_sabittir_sifre_degisince_degisir_ve_hashi_icermez()
+        {
+            var eski = SifreHelper.Hashle("Eski-Sifre-123");
+            var yeni = SifreHelper.Hashle("Yeni-Sifre-123");
+
+            Assert.AreEqual(SifreHelper.OturumDamgasi(eski), SifreHelper.OturumDamgasi(eski));
+            Assert.AreNotEqual(SifreHelper.OturumDamgasi(eski), SifreHelper.OturumDamgasi(yeni));
+            Assert.AreEqual(32, SifreHelper.OturumDamgasi(eski).Length);
+            Assert.IsFalse(eski.Contains(SifreHelper.OturumDamgasi(eski)), "Çereze hash'in kendisi girmemeli");
+            Assert.IsNull(SifreHelper.OturumDamgasi(null));
+            Assert.IsNull(SifreHelper.OturumDamgasi(""));
+        }
+
+        [TestMethod]
+        public void BosunaDogrula_gercek_dogrulama_kadar_sure_harcar()
+        {
+            var hash = SifreHelper.Hashle("GucluSifre123");
+            SifreHelper.BosunaDogrula("isinma"); // sahte hash ilk kullanımda üretilir; ölçüme katılmasın
+
+            var sayac = System.Diagnostics.Stopwatch.StartNew();
+            SifreHelper.Dogrula(hash, "yanlis-sifre", out _);
+            var gercek = sayac.Elapsed;
+
+            sayac.Restart();
+            SifreHelper.BosunaDogrula("yanlis-sifre");
+            var bosuna = sayac.Elapsed;
+
+            // Aynı PBKDF2 maliyeti: süreler aynı mertebede olmalı (kaba sınır; makine yüküne karşı geniş tutuldu).
+            Assert.IsTrue(bosuna.TotalMilliseconds > gercek.TotalMilliseconds / 3,
+                "Kayıtlı olmayan hesapta da PBKDF2 çalışmalı. gerçek=" + gercek.TotalMilliseconds + "ms, boşuna=" + bosuna.TotalMilliseconds + "ms");
+        }
     }
 }

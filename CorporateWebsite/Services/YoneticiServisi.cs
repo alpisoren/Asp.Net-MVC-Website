@@ -22,8 +22,11 @@ namespace CorporateWebsite.Services
         public const int MaksimumHataliGiris = 5;
         public static readonly TimeSpan GirisEngelSuresi = TimeSpan.FromMinutes(10);
         public static readonly TimeSpan SifirlamaGecerlilik = TimeSpan.FromHours(1);
+        public const int SifirlamaLimiti = 3;
+        public static readonly TimeSpan SifirlamaPenceresi = TimeSpan.FromMinutes(15);
 
         private const string GirisIslemi = "giris";
+        private const string SifirlamaIslemi = "sifirlama";
         private readonly KurumsalDBContext db;
 
         public YoneticiServisi(KurumsalDBContext db)
@@ -56,8 +59,20 @@ namespace CorporateWebsite.Services
                 return GirisDurumu.GeciciOlarakEngellendi;
             }
 
-            bool yenidenHashle;
-            if (kayit == null || !SifreHelper.Dogrula(kayit.Sifre, sifre, out yenidenHashle))
+            bool yenidenHashle = false;
+            bool sifreDogru;
+            if (kayit == null)
+            {
+                // Kayıtlı hesaptaki kadar süre harca: yanıt süresinden e-postanın kayıtlı olmadığı anlaşılmasın.
+                SifreHelper.BosunaDogrula(sifre);
+                sifreDogru = false;
+            }
+            else
+            {
+                sifreDogru = SifreHelper.Dogrula(kayit.Sifre, sifre, out yenidenHashle);
+            }
+
+            if (!sifreDogru)
             {
                 SpamKorumasi.BasarisizDenemeEkle(GirisIslemi, ip, GirisEngelSuresi);
                 if (kayit == null)
@@ -94,15 +109,25 @@ namespace CorporateWebsite.Services
         // ---------------------------------------------------------------- Şifre sıfırlama
 
         /// <summary>
-        /// Kayıtlı e-posta için token üretip sıfırlama bağlantısını gönderir. Hesabın var olup olmadığı
-        /// dışarıya belli edilmez; mail hataları günlüğe yazılır.
+        /// Kayıtlı e-posta için token üretip sıfırlama bağlantısını e-posta kuyruğuna ekler. Hesabın var olup olmadığı
+        /// dışarıya belli edilmez: SMTP gönderimi arka planda yapıldığı için yanıt süresi de hesaba göre değişmez.
+        /// Hem IP hem e-posta başına <see cref="SifirlamaLimiti"/> istek / <see cref="SifirlamaPenceresi"/> sınırı vardır
+        /// (yöneticinin kutusuna mail yağdırılmasını ve SMTP kotasının tüketilmesini önler).
         /// </summary>
-        public void SifirlamaBaslat(string eposta, Func<string, string> baglantiUret)
+        /// <returns>false: sınır aşıldı, hiçbir şey yapılmadı. Sınır hesap aranmadan sayılır; sonuç hesabın varlığını belli etmez.</returns>
+        public bool SifirlamaBaslat(string eposta, string ip, Func<string, string> baglantiUret)
         {
-            var admin = string.IsNullOrWhiteSpace(eposta) ? null : db.Admin.SingleOrDefault(x => x.Eposta == eposta);
+            var temizEposta = (eposta ?? "").Trim();
+            if (!SpamKorumasi.IzinVer(SifirlamaIslemi, ip, SifirlamaLimiti, SifirlamaPenceresi)
+                || !SpamKorumasi.IzinVer(SifirlamaIslemi, "eposta:" + temizEposta.ToLowerInvariant(), SifirlamaLimiti, SifirlamaPenceresi))
+            {
+                return false;
+            }
+
+            var admin = temizEposta.Length == 0 ? null : db.Admin.SingleOrDefault(x => x.Eposta == temizEposta);
             if (admin == null)
             {
-                return;
+                return true;
             }
 
             var token = SifreHelper.TokenUret();
@@ -113,14 +138,11 @@ namespace CorporateWebsite.Services
             var govde = "Yönetim paneli şifrenizi sıfırlamak için aşağıdaki bağlantıyı 1 saat içinde açın:\n\n"
                         + baglantiUret(token)
                         + "\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın.";
-            try
+            if (!MailKuyrugu.Ekle(new MailIsi { Alici = admin.Eposta, Konu = "Şifre Sıfırlama", Govde = govde }))
             {
-                MailHelper.Gonder(admin.Eposta, "Şifre Sıfırlama", govde);
+                Trace.TraceError("Şifre sıfırlama maili kuyruğa eklenemedi (kuyruk dolu).");
             }
-            catch (Exception ex)
-            {
-                Trace.TraceError("Şifre sıfırlama maili gönderilemedi: " + ex);
-            }
+            return true;
         }
 
         public Admin TokenIleBul(string token)

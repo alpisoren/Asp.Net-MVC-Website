@@ -408,11 +408,19 @@ namespace CorporateWebsite.Controllers
             return Content(metin, "text/plain", Encoding.UTF8);
         }
 
-        /// <summary>Panel dışındaki sayfalarda yetki filtresi çalışmaz; çerezdeki kimlik veritabanında hâlâ var mı diye bakılır.</summary>
+        /// <summary>
+        /// Panel dışındaki sayfalarda yetki filtresi çalışmaz; çerezdeki kimlik veritabanında hâlâ var mı ve
+        /// şifre değişmemiş mi (oturum damgası) diye burada bakılır.
+        /// </summary>
         private bool YoneticiOturumAcik()
         {
             var id = YoneticiOturumu.KimlikId(User);
-            return id.HasValue && db.Admin.Any(x => x.AdminId == id.Value);
+            if (!id.HasValue)
+            {
+                return false;
+            }
+            var sifre = db.Admin.Where(x => x.AdminId == id.Value).Select(x => x.Sifre).FirstOrDefault();
+            return sifre != null && YoneticiOturumu.DamgaGecerli(User, SifreHelper.OturumDamgasi(sifre));
         }
 
         /// <summary>Mutlak adres; Web.config'te SiteAdresi doluysa o alan adıyla (bkz. SeoAdres).</summary>
