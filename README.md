@@ -59,12 +59,13 @@ Depo kökündeki `docker-compose.yml` siteyi, **SQL Server 2022 Express**'i ve o
 ```bash
 # Ubuntu 24.04 VPS (2 vCPU / 4 GB RAM yeterli); Docker kurulu olmalı: https://docs.docker.com/engine/install/ubuntu/
 git clone <depo-adresi> kurumsal && cd kurumsal
-cp .env.example .env      # ALAN_ADI, SQL_SA_SIFRE, SMTP_* değerlerini doldurun
+cp .env.example .env      # ALAN_ADI, SQL_SA_SIFRE, SQL_UYGULAMA_SIFRE, SMTP_* değerlerini doldurun
 docker compose up -d --build
 docker compose run --rm -it web yonetici-ekle ornek@alanadi.com
 ```
 
 - Alan adının DNS **A kayıtları** (`@` ve `www`) sunucu IP'sini göstermeli; sertifikayı Caddy kendisi alır ve yeniler.
+- Site SQL Server'a `sa` ile değil, yalnızca veri okuyup yazabilen `kurumsal_web` kullanıcısıyla bağlanır (`db_datareader` + `db_datawriter`; şema değiştiremez, sunucuyu yönetemez). Migration'ları ve bu kullanıcıyı, siteden önce bir kez çalışıp çıkan `veritabani` servisi `sa` ile hazırlar (`veritabani-guncelle` komutu); şifre `.env` → `SQL_UYGULAMA_SIFRE`. Mevcut kurulumu güncellerken bu değeri `.env`'e ekleyin.
 - Kalıcı veriler Docker volume'larında: veritabanı (`sql-verisi`), yüklenen resimler (`yuklemeler`), günlükler ve oturum şifreleme anahtarları (`uygulama-verisi`).
 - Yedek: `docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SQL_SA_SIFRE" -C -Q "BACKUP DATABASE KurumsalDB TO DISK='/var/opt/mssql/yedek/KurumsalDB.bak' WITH INIT"` → dosya sunucuda `./yedek/` altında; sunucu dışına kopyalayın. `yuklemeler` volume'unu da yedekleyin.
 - Güncelleme: `git pull && docker compose up -d --build` (migration'lar açılışta uygulanır; önce yedek alın).
@@ -87,7 +88,7 @@ docker compose run --rm -it web yonetici-ekle ornek@alanadi.com
 .\tools\Migration.ps1 list          # veritabanına uygulanmış migration'lar
 ```
 
-Üretilen dosyayı gözden geçirin (ör. yeniden adlandırmada EF "ekle + sil" üretir, `RenameColumn` ile değiştirin). Uygulama açılışta bekleyen migration'ları uygular. Otomatik migration döneminden kalan veritabanları ilk açılışta `Baslangic` migration'ına bağlanır (`Migrations/MevcutVeritabaniUyumu.cs`).
+Üretilen dosyayı gözden geçirin (ör. yeniden adlandırmada EF "ekle + sil" üretir, `RenameColumn` ile değiştirin). Uygulama açılışta bekleyen migration'ları uygular (`Veritabani:AcilistaGuncelle`, varsayılan `true`). Site en az yetkili bir SQL kullanıcısıyla çalışıyorsa bunu `false` yapın ve migration'ları yetkili bağlantıyla ayrı çalıştırın: `dotnet CorporateWebsite.dll veritabani-guncelle` (`Veritabani:UygulamaKullanicisi` / `UygulamaSifresi` doluysa o kullanıcıyı da okuma/yazma yetkisiyle oluşturur; Docker'da `veritabani` servisi bunu yapar). Otomatik migration döneminden kalan veritabanları ilk açılışta `Baslangic` migration'ına bağlanır (`Migrations/MevcutVeritabaniUyumu.cs`).
 
 ## Testler
 

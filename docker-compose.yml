@@ -5,15 +5,32 @@
 # Ayrıntılar: README → "Linux sunucuda yayın (Docker)".
 
 services:
-  web:
+  # Tek seferlik hazırlık: "sa" ile migration'ları uygular ve sitenin kullanacağı en az yetkili SQL kullanıcısını
+  # (yalnızca okuma/yazma) oluşturur ya da şifresini .env'deki değere günceller, sonra çıkar. Her "up"ta yeniden çalışır.
+  veritabani:
     build: .
     image: kurumsal-web
-    restart: unless-stopped
+    command: ["veritabani-guncelle"]
+    restart: "no"
     depends_on:
       sqlserver:
         condition: service_healthy
     environment:
       ConnectionStrings__KurumsalDB: "Server=sqlserver;Database=KurumsalDB;User Id=sa;Password=${SQL_SA_SIFRE};TrustServerCertificate=True;Connect Timeout=60"
+      Veritabani__UygulamaKullanicisi: "kurumsal_web"
+      Veritabani__UygulamaSifresi: "${SQL_UYGULAMA_SIFRE:?.env içinde SQL_UYGULAMA_SIFRE gerekli}"
+
+  web:
+    build: .
+    image: kurumsal-web
+    restart: unless-stopped
+    depends_on:
+      veritabani:
+        condition: service_completed_successfully
+    environment:
+      # Site "sa" ile DEĞİL, yalnızca veri okuyup yazabilen kullanıcıyla bağlanır; şema değişikliğini "veritabani" yapar.
+      ConnectionStrings__KurumsalDB: "Server=sqlserver;Database=KurumsalDB;User Id=kurumsal_web;Password=${SQL_UYGULAMA_SIFRE};TrustServerCertificate=True;Connect Timeout=60"
+      Veritabani__AcilistaGuncelle: "false"
       Site__SiteAdresi: "https://${ALAN_ADI}"
       # Yalnızca kendi alan adına gelen istekler işlenir (sahte Host başlığı reddedilir).
       AllowedHosts: "${ALAN_ADI}"
