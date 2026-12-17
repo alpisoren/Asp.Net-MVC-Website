@@ -162,12 +162,10 @@ else
                 <h2 id="blog-baslik">Blogdan son yazılar</h2>
                 <p>Projelerde karşılaştığımız sorunlar, kullandığımız araçlar ve öğrendiklerimiz.</p>
             </div>
-            <div class="row g-4 g-lg-5">
+            <div class="kw-posts">
                 @foreach (var b in yazilar)
                 {
-                    <div class="col-md-6 col-lg-4">
-                        @await Html.PartialAsync("_BlogKarti", b)
-                    </div>
+                    @await Html.PartialAsync("_BlogKarti", b)
                 }
             </div>
             <div class="kw-section-foot">
