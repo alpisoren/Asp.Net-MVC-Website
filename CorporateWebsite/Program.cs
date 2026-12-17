@@ -1,6 +1,5 @@
 using CorporateWebsite.Filters;
 using CorporateWebsite.Helper;
-using CorporateWebsite.Migrations;
 using CorporateWebsite.Models.DataContext;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -15,7 +14,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Data.Entity;
-using System.Data.Entity.Migrations;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Encodings.Web;
@@ -107,8 +105,23 @@ if (Ayarlar.Site.ArkadaVekil)
 
 var app = builder.Build();
 
-// ---------------------------------------------------------------- Veritabanı: bekleyen migration'lar
-VeritabaniniGuncelle(app.Logger);
+// ---------------------------------------------------------------- Veritabanı
+// Komut satırı: migration'ları yetkili bağlantıyla uygular, uygulama kullanıcısını hazırlar ve çıkar.
+//   dotnet CorporateWebsite.dll veritabani-guncelle   (Docker: docker-compose.yml → "veritabani" servisi)
+if (args.Length > 0 && args[0] == VeritabaniKomutu.Ad)
+{
+    Environment.ExitCode = VeritabaniKomutu.Calistir(
+        builder.Configuration["Veritabani:UygulamaKullanicisi"], builder.Configuration["Veritabani:UygulamaSifresi"]);
+    return;
+}
+
+// Açılışta bekleyen migration'lar (bağlantının DDL yetkisi gerekir). Uygulama en az yetkili kullanıcıyla
+// çalışıyorsa (Docker) kapatılır: migration'ları ayrı "veritabani-guncelle" adımı yapar.
+Database.SetInitializer<KurumsalDBContext>(null);
+if (builder.Configuration.GetValue("Veritabani:AcilistaGuncelle", true))
+{
+    VeritabaniniGuncelle(app.Logger);
+}
 
 // Komut satırı: ilk yöneticiyi oluşturur ve çıkar (web sunucusu başlamaz).
 //   dotnet CorporateWebsite.dll yonetici-ekle ornek@alanadi.com
@@ -172,17 +185,12 @@ app.MapControllerRoute(
 
 app.Run();
 
-/// <summary>
-/// Açılışta veritabanını son migration'a getirir. Otomatik migration döneminden kalan veritabanları
-/// önce Baslangic migration'ına bağlanır (MevcutVeritabaniUyumu).
-/// </summary>
+/// <summary>Açılışta veritabanını son migration'a getirir (bkz. VeritabaniKomutu.Guncelle).</summary>
 static void VeritabaniniGuncelle(ILogger logger)
 {
     try
     {
-        Database.SetInitializer<KurumsalDBContext>(null);
-        MevcutVeritabaniUyumu.Hazirla();
-        new DbMigrator(new Configuration()).Update();
+        VeritabaniKomutu.Guncelle();
     }
     catch (Exception ex)
     {
