@@ -95,7 +95,9 @@ docker compose run --rm -it web yonetici-ekle ornek@alanadi.com
 dotnet test CorporateWebsite.Tests
 ```
 
-MSTest; 77 test. `Veritabani` kategorisindeki testler LocalDB üzerinde `%TEMP%` altında geçici bir veritabanı oluşturur, tüm migration'ları uygular ve sonunda siler; geliştirme veritabanınıza dokunmaz.
+MSTest; 78 test. `Veritabani` kategorisindeki testler LocalDB üzerinde `%TEMP%` altında geçici bir veritabanı oluşturur, tüm migration'ları uygular ve sonunda siler; geliştirme veritabanınıza dokunmaz. LocalDB olmayan ortamlarda `KURUMSAL_TEST_SUNUCU` ortam değişkenine bir SQL Server bağlantı dizesi verilirse testler o sunucuyu kullanır.
+
+Her push (`master`) ve pull request'te GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) projeyi uyarılar hata sayılarak derler, testleri bir SQL Server konteynerine karşı çalıştırır, bilinen açığı olan NuGet paketi varsa başarısız olur ve Docker imajını derler. SDK sürümü kök dizindeki `global.json` ile .NET 10'a sabitlenmiştir (10.0.405 ve üstü 10.0 sürümleri); yerelde de aynı SDK kullanılır. Dependabot .NET SDK, NuGet, Docker ve Actions bağımlılıkları için haftalık güncelleme önerir.
 
 ## Proje yapısı
 
