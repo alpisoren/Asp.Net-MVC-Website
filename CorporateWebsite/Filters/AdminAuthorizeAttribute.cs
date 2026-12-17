@@ -14,7 +14,7 @@ namespace CorporateWebsite.Filters
     /// <summary>
     /// Yönetim paneli yetki kontrolü.
     ///  - Oturum çerezi yoksa giriş sayfasına yönlendirir (GET isteklerinde dönüş adresiyle).
-    ///  - Çerezdeki yönetici veritabanında hâlâ var mı ve yetkisi ne, her istekte doğrular.
+    ///  - Çerezdeki yönetici veritabanında hâlâ var mı, şifresi değişmiş mi (oturum damgası) ve yetkisi ne, her istekte doğrular.
     ///  - SadeceAdmin = true ise yalnızca Yetki değeri "Admin" olanlar erişebilir; diğerleri 403 alır.
     /// Aksiyonda [AllowAnonymous] varsa kontrol atlanır. Sınıfta ve aksiyonda birlikte kullanılabilir (ikisi de uygulanır).
     /// </summary>
@@ -41,9 +41,9 @@ namespace CorporateWebsite.Filters
             {
                 var id = YoneticiOturumu.KimlikId(http.User);
                 yonetici = id == null ? null : YoneticiBul(id.Value);
-                if (yonetici == null)
+                if (yonetici == null || !YoneticiOturumu.DamgaGecerli(http.User, yonetici.OturumDamgasi))
                 {
-                    // Oturum yok, süresi dolmuş ya da hesap silinmiş: çerezi temizle ve girişe yönlendir.
+                    // Oturum yok, süresi dolmuş, hesap silinmiş ya da şifre değişmiş: çerezi temizle ve girişe yönlendir.
                     if (http.User?.Identity?.IsAuthenticated == true)
                     {
                         await YoneticiOturumu.CikisYap(http);
@@ -76,10 +76,17 @@ namespace CorporateWebsite.Filters
         {
             using (var db = new KurumsalDBContext())
             {
-                return db.Admin.AsNoTracking()
+                var kayit = db.Admin.AsNoTracking()
                     .Where(a => a.AdminId == adminId)
-                    .Select(a => new AktifYonetici { Id = a.AdminId, Eposta = a.Eposta, Yetki = a.Yetki })
+                    .Select(a => new { a.AdminId, a.Eposta, a.Yetki, a.Sifre })
                     .FirstOrDefault();
+                return kayit == null ? null : new AktifYonetici
+                {
+                    Id = kayit.AdminId,
+                    Eposta = kayit.Eposta,
+                    Yetki = kayit.Yetki,
+                    OturumDamgasi = SifreHelper.OturumDamgasi(kayit.Sifre)
+                };
             }
         }
     }

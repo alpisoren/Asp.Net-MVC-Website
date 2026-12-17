@@ -76,6 +76,7 @@ docker compose run --rm -it web yonetici-ekle ornek@alanadi.com
 2. `dotnet publish CorporateWebsite -c Release -o yayin` → klasörü sunucuya kopyalayın (yayın paketi `web.config`'i kendisi üretir).
 3. IIS'te site oluşturun; uygulama havuzu **No Managed Code**. `App_Data` ve `wwwroot/Uploads` klasörlerine havuz kimliğine yazma izni verin.
 4. Ayarları sunucudaki `appsettings.Production.json`'a ya da ortam değişkenlerine yazın; HTTPS için win-acme (Let's Encrypt).
+   `Site:SiteAdresi`'ni doldurun ve `AllowedHosts`'u alan adınızla sınırlayın (ör. `"www.alanadi.com.tr;alanadi.com.tr"`): sahte `Host` başlıklı istekler reddedilir.
 
 ## Veritabanı değişiklikleri (migration)
 
@@ -126,6 +127,8 @@ MSTest; 77 test. `Veritabani` kategorisindeki testler LocalDB üzerinde `%TEMP%`
 - Panel oturumu şifreli, `HttpOnly` bir çerezle tutulur (`.KurumsalPanel`, ASP.NET Core cookie authentication). "Beni hatırla" 14 gün; yetki her istekte veritabanından okunur.
 - Çerez/CSRF şifreleme anahtarları `App_Data/Keys` altında (Windows'ta DPAPI ile şifreli). Birden fazla sunucuda bu klasör paylaşılmalıdır.
 - Canlıda HTTPS zorunlu (HSTS); çerezler yalnızca HTTPS üzerinden gider.
-- Art arda 5 hatalı şifre hesabı 10 dakika kilitler; kilit veritabanında tutulur.
+- Şifre değişince (sıfırlama ya da panelden) o hesabın açık oturumları bir sonraki istekte düşer: çerezdeki damga, şifre hash'inden türetilir ve her istekte karşılaştırılır.
+- Art arda 5 hatalı şifre hesabı 10 dakika kilitler; kilit veritabanında tutulur. Kayıtlı olmayan e-postayla denemede de şifre doğrulaması kadar süre harcanır (yanıt süresinden hesap tespit edilemez).
+- Şifre sıfırlama: IP ve e-posta başına 15 dakikada 3 istek; bağlantı `Site:SiteAdresi`'nden üretilir; e-posta arka planda gönderilir.
 - Hatalar `App_Data/Logs/hatalar-YYYY-AA-GG.log` dosyalarına yazılır; dosya başına 5 MB, eski dosyalar silinir.
 - Zengin metin editörü [Jodit](https://xdsoft.net/jodit/) (MIT); kaydedilen HTML HtmlSanitizer ile temizlenir. Resim işleme [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT).

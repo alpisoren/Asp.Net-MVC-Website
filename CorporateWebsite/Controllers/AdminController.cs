@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CorporateWebsite.Filters;
 using CorporateWebsite.Helper;
@@ -69,7 +71,7 @@ namespace CorporateWebsite.Controllers
             {
                 case GirisDurumu.Basarili:
                     // Şifreli, HttpOnly oturum çerezi; uygulama yeniden başlasa da geçerli kalır.
-                    await YoneticiOturumu.GirisYap(HttpContext, admin.AdminId, admin.Eposta, beniHatirla);
+                    await YoneticiOturumu.GirisYap(HttpContext, admin.AdminId, admin.Eposta, admin.Sifre, beniHatirla);
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\"))
                     {
                         return Redirect(returnUrl);
@@ -108,9 +110,15 @@ namespace CorporateWebsite.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ResetPassword(string eposta)
         {
-            servis.SifirlamaBaslat(eposta, token => Url.Action("YeniSifre", "Admin", new { token = token }, Request.Scheme));
-            // Hesabın var olup olmadığını belli etmemek için her durumda aynı mesaj.
-            ViewBag.Uyari = SifirlamaMesaji;
+            // Bağlantı isteğin Host başlığından değil, ayarlardaki kalıcı site adresinden (Site:SiteAdresi) üretilir:
+            // sahte Host başlığıyla token'ın saldırganın alan adına gönderilmesi (host header poisoning) önlenir.
+            var izinVerildi = servis.SifirlamaBaslat(eposta, HttpContext.Connection.RemoteIpAddress?.ToString(),
+                token => SeoAdres.Mutlak(Request, Url.Action("YeniSifre", "Admin", new { token = token })));
+
+            // Sınır hesabın varlığından bağımsız sayılır; bu mesaj da hesabın var olup olmadığını belli etmez.
+            ViewBag.Uyari = izinVerildi
+                ? SifirlamaMesaji
+                : "Kısa sürede çok fazla istek yapıldı. Lütfen " + (int)YoneticiServisi.SifirlamaPenceresi.TotalMinutes + " dakika sonra tekrar deneyin.";
             return View();
         }
 
@@ -202,7 +210,7 @@ namespace CorporateWebsite.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [AdminAuthorize(SadeceAdmin = true)]
-        public ActionResult Edit(int id, YoneticiFormModeli model)
+        public async Task<ActionResult> Edit(int id, YoneticiFormModeli model)
         {
             if (ModelState.IsValid)
             {
@@ -213,6 +221,11 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    if (id == AktifAdminId && !string.IsNullOrEmpty(model.Sifre))
+                    {
+                        // Kendi şifresini değiştiren yöneticinin diğer oturumları düşer; bu oturum yeni damgayla sürer.
+                        await OturumuYenile(id);
+                    }
                     return RedirectToAction("Adminler");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -235,6 +248,17 @@ namespace CorporateWebsite.Controllers
                 TempData["Uyari"] = sonuc.Hatalar.First().Value;
             }
             return RedirectToAction("Adminler");
+        }
+
+        /// <summary>Oturum çerezini güncel şifre damgasıyla yeniden yazar; "beni hatırla" tercihi korunur.</summary>
+        private async Task OturumuYenile(int adminId)
+        {
+            var mevcut = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            var admin = db.Admin.AsNoTracking().SingleOrDefault(x => x.AdminId == adminId);
+            if (admin != null)
+            {
+                await YoneticiOturumu.GirisYap(HttpContext, admin.AdminId, admin.Eposta, admin.Sifre, mevcut.Properties?.IsPersistent == true);
+            }
         }
 
         protected override void Dispose(bool disposing)

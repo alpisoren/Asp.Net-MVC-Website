@@ -44,15 +44,35 @@ namespace CorporateWebsite.Tests
         private static TestEdilebilirFiltre Filtre(bool sadeceAdmin = false)
         {
             var f = new TestEdilebilirFiltre { SadeceAdmin = sadeceAdmin };
-            f.Yoneticiler[1] = new AktifYonetici { Id = 1, Eposta = "admin@test.local", Yetki = "Admin" };
-            f.Yoneticiler[2] = new AktifYonetici { Id = 2, Eposta = "editor@test.local", Yetki = "Editor" };
+            f.Yoneticiler[1] = new AktifYonetici { Id = 1, Eposta = "admin@test.local", Yetki = "Admin", OturumDamgasi = Sahte.TestDamgasi };
+            f.Yoneticiler[2] = new AktifYonetici { Id = 2, Eposta = "editor@test.local", Yetki = "Editor", OturumDamgasi = Sahte.TestDamgasi };
             return f;
         }
 
         /// <summary>Çerezden okunan kimliği taklit eder; null = oturum yok.</summary>
-        private static HttpContext Baglam(string kimlikDegeri, string yol = "/Blog", string yontem = "GET")
+        private static HttpContext Baglam(string kimlikDegeri, string yol = "/Blog", string yontem = "GET", string damga = Sahte.TestDamgasi)
         {
-            return Sahte.HttpBaglami(kimlikDegeri == null ? null : Sahte.Yonetici(kimlikDegeri), yol, yontem);
+            return Sahte.HttpBaglami(kimlikDegeri == null ? null : Sahte.Yonetici(kimlikDegeri, damga), yol, yontem);
+        }
+
+        [TestMethod]
+        public async Task Sifre_degisince_eski_cerez_gecersiz_olur_ve_girise_yonlendirilir()
+        {
+            var f = Filtre();
+            Assert.IsTrue(await f.Yetkili(Baglam("1")));
+
+            // Şifre sıfırlandı ya da panelden değişti: veritabanındaki damga artık çerezdekiyle aynı değil.
+            f.Yoneticiler[1].OturumDamgasi = "yeni-sifrenin-damgasi";
+            var sonuc = await f.Calistir(Baglam("1", "/Blog")) as RedirectResult;
+            Assert.IsNotNull(sonuc, "Çalınmış/eski çerez şifre değişince kullanılamamalı");
+            StringAssert.StartsWith(sonuc.Url, AdminAuthorizeAttribute.GirisAdresi);
+        }
+
+        [TestMethod]
+        public async Task Damgasiz_eski_surum_cerezi_reddedilir()
+        {
+            Assert.IsFalse(await Filtre().Yetkili(Baglam("1", damga: null)));
+            Assert.IsFalse(await Filtre().Yetkili(Baglam("1", damga: "")));
         }
 
         [TestMethod]

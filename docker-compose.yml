@@ -15,6 +15,8 @@ services:
     environment:
       ConnectionStrings__KurumsalDB: "Server=sqlserver;Database=KurumsalDB;User Id=sa;Password=${SQL_SA_SIFRE};TrustServerCertificate=True;Connect Timeout=60"
       Site__SiteAdresi: "https://${ALAN_ADI}"
+      # Yalnızca kendi alan adına gelen istekler işlenir (sahte Host başlığı reddedilir).
+      AllowedHosts: "${ALAN_ADI}"
       Site__ArkadaVekil: "true"
       Site__IletisimAliciMail: "${ILETISIM_ALICI}"
       Site__GoogleSiteDogrulama: "${GOOGLE_SITE_DOGRULAMA:-}"

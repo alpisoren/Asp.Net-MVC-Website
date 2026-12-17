@@ -57,6 +57,9 @@ builder.Services.AddControllersWithViews(o =>
 });
 builder.Services.AddOutputCache();
 
+// Şifre sıfırlama e-postaları arka planda gönderilir (yanıt SMTP'yi beklemez; bkz. MailKuyrugu).
+builder.Services.AddHostedService<MailGonderici>();
+
 // Türkçe karakterler HTML'e olduğu gibi yazılsın ("Hakk&#x131;m&#x131;zda" yerine "Hakkımızda").
 // Kullanıcı girdisi yine kodlanır: <, >, &, " ve ' her zaman kaçışlanır.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -113,6 +116,13 @@ if (args.Length > 0 && args[0] == "yonetici-ekle")
 {
     Environment.ExitCode = YoneticiKomutu.Calistir(args);
     return;
+}
+
+// Mutlak adresler (canonical, sitemap, şifre sıfırlama bağlantısı) SiteAdresi boşsa isteğin Host başlığından üretilir.
+if (!ortam.IsDevelopment() && string.IsNullOrWhiteSpace(Ayarlar.Site.SiteAdresi))
+{
+    app.Logger.LogWarning("Site:SiteAdresi boş: mutlak adresler isteğin Host başlığından üretilecek. "
+        + "Canlıda kalıcı adresi (ör. https://www.alanadi.com.tr) girin ve AllowedHosts'u alan adıyla sınırlayın.");
 }
 
 // ---------------------------------------------------------------- İstek hattı
