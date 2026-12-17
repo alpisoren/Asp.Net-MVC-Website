@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
 
       # SDK sürümü kök dizindeki global.json'dan gelir (yerelde ve CI'da aynı .NET 10 SDK).
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
