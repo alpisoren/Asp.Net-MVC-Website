@@ -11,35 +11,29 @@
         @if (!Model.Any())
         {
             <div class="kw-empty">
-                <i class="bi bi-briefcase" aria-hidden="true"></i>
-                Hizmetlerimiz yakında burada olacak. Bilgi almak için <a href="/Iletisim">bize ulaşın</a>.
+                <i class="bi bi-code-slash" aria-hidden="true"></i>
+                Hizmet listemiz hazırlanıyor. Ne üzerinde çalıştığımızı merak ediyorsanız <a href="/Iletisim">bize yazın</a>.
             </div>
         }
         else
         {
-            <div class="row g-4">
+            <ul class="kw-services">
                 @foreach (var item in Model)
                 {
-                    <div class="col-md-6 col-lg-4" data-aos="fade-up">
-                        <article class="kw-card">
+                    <li class="kw-service kw-service-detail">
+                        <div>
+                            <h2>@item.Baslik</h2>
                             @if (!string.IsNullOrEmpty(item.ResimUrl))
                             {
-                                <div class="kw-card-media">
-                                    <img src="@item.ResimUrl" alt="" loading="lazy" width="500" height="281">
-                                </div>
+                                <figure class="kw-service-cover">
+                                    <img src="@item.ResimUrl" alt="" loading="lazy" width="560" height="350">
+                                </figure>
                             }
-                            <div class="kw-card-body">
-                                @if (string.IsNullOrEmpty(item.ResimUrl))
-                                {
-                                    <div class="kw-service-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></div>
-                                }
-                                <h2 class="h5">@item.Baslik</h2>
-                                <div class="kw-card-text kw-prose">@Html.Raw(HtmlTemizleyici.Temizle(item.Aciklama))</div>
-                            </div>
-                        </article>
-                    </div>
+                        </div>
+                        <div class="kw-service-text kw-prose">@Html.Raw(HtmlTemizleyici.Temizle(item.Aciklama))</div>
+                    </li>
                 }
-            </div>
+            </ul>
         }
     </div>
 </section>

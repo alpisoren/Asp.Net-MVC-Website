@@ -31,7 +31,7 @@
                         }
                         @if (Model.Kategori != null)
                         {
-                            <a class="kw-badge" href="@SeoHelper.KategoriUrl(Model.Kategori.KategoriAd, Model.Kategori.KategoriId)"><i class="bi bi-folder2" aria-hidden="true"></i> @Model.Kategori.KategoriAd</a>
+                            <a class="kw-badge" href="@SeoHelper.KategoriUrl(Model.Kategori.KategoriAd, Model.Kategori.KategoriId)">@Model.Kategori.KategoriAd</a>
                         }
                     </div>
 
@@ -78,8 +78,8 @@
                         }
                     }
 
-                    <div class="kw-sidebar-box mt-4">
-                        <h2 class="h5" id="yorum-yap-baslik">Yorum yazın</h2>
+                    <div class="kw-panel mt-4">
+                        <h2 id="yorum-yap-baslik">Yorum yazın</h2>
                         <p class="kw-form-note">E-posta adresiniz yayınlanmaz. Yorumlar onaylandıktan sonra görünür.</p>
                         <form id="yorumFormu" class="kw-form" action="/Home/YorumYap" method="post" aria-labelledby="yorum-yap-baslik">
                             <input type="hidden" name="blogId" value="@Model.BlogId" />
@@ -100,7 +100,7 @@
                                 </div>
                                 <div class="col-12">
                                     <div id="yorumDurum" class="kw-alert mb-3" role="status" aria-live="polite"></div>
-                                    <button type="submit" class="kw-btn kw-btn-primary">Yorumu Gönder</button>
+                                    <button type="submit" class="kw-btn kw-btn-primary">Yorumu gönder</button>
                                 </div>
                             </div>
                         </form>

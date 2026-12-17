@@ -53,10 +53,4 @@
             if (main) { main.focus({ preventScroll: true }); }
         });
     }
-
-    // Kaydırma animasyonları (hareket azaltma tercihine saygı)
-    var azHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (window.AOS) {
-        window.AOS.init({ duration: 500, easing: "ease-out", once: true, disable: azHareket });
-    }
 })();

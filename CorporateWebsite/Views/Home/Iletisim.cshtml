@@ -19,37 +19,29 @@
     <div class="container">
         <div class="row g-4 g-lg-5">
 
-            <div class="col-lg-5">
-                <span class="kw-eyebrow">Bize ulaşın</span>
-                <h2 class="mb-3">Size nasıl yardımcı olabiliriz?</h2>
-                <p class="text-secondary mb-4">Formu doldurun, en kısa sürede size dönüş yapalım. Dilerseniz doğrudan arayabilir ya da e-posta gönderebilirsiniz.</p>
+            <div class="col-lg-5 kw-contact-intro">
+                <h2>Ne yapmak istediğinizi anlatın</h2>
+                <p class="text-secondary">Bir fikir, yenilenmesi gereken bir sistem ya da yarım kalmış bir proje olabilir. Mesajınızı okuyup bir iş günü içinde yanıt veriyoruz.</p>
+                <ul class="kw-contact-list">
 
-                @if (!string.IsNullOrEmpty(Model?.Adres))
-                {
-                    <div class="kw-contact-item">
-                        <span class="kw-contact-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                        <div><h3>Adres</h3><p>@Model.Adres</p></div>
-                    </div>
-                }
-                @if (telefonLink != null)
-                {
-                    <div class="kw-contact-item">
-                        <span class="kw-contact-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
-                        <div><h3>Telefon</h3><p><a href="@telefonLink">@telefon</a></p></div>
-                    </div>
-                }
-                @if (!string.IsNullOrEmpty(eposta))
-                {
-                    <div class="kw-contact-item">
-                        <span class="kw-contact-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-                        <div><h3>E-posta</h3><p><a href="mailto:@eposta">@eposta</a></p></div>
-                    </div>
-                }
+                    @if (!string.IsNullOrEmpty(eposta))
+                    {
+                        <li><span class="kw-contact-label">E-posta</span><a class="kw-contact-value" href="mailto:@eposta">@eposta</a></li>
+                    }
+                    @if (telefonLink != null)
+                    {
+                        <li><span class="kw-contact-label">Telefon</span><a class="kw-contact-value" href="@telefonLink">@telefon</a></li>
+                    }
+                    @if (!string.IsNullOrEmpty(Model?.Adres))
+                    {
+                        <li><span class="kw-contact-label">Adres</span><span class="kw-contact-value">@Model.Adres</span></li>
+                    }
+                </ul>
             </div>
 
             <div class="col-lg-7">
-                <div class="kw-sidebar-box p-4 p-md-5">
-                    <h2 class="h4 mb-4" id="form-baslik">Mesaj gönderin</h2>
+                <div class="kw-panel">
+                    <h2 class="mb-4" id="form-baslik">Mesaj gönderin</h2>
                     <form id="iletisimFormu" class="kw-form" action="/Home/Iletisim" method="post" aria-labelledby="form-baslik">
                         @Html.AntiForgeryToken()
                         <div class="visually-hidden" aria-hidden="true"><label for="website">Bu alanı boş bırakın</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -75,7 +67,7 @@
                             </div>
                             <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <span class="kw-form-note"><span aria-hidden="true">*</span> Zorunlu alanlar</span>
-                                <button type="submit" class="kw-btn kw-btn-primary">Gönder <i class="bi bi-send" aria-hidden="true"></i></button>
+                                <button type="submit" class="kw-btn kw-btn-primary">Mesajı gönder</button>
                             </div>
                         </div>
                     </form>
