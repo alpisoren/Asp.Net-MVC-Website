@@ -273,6 +273,9 @@ img { max-width: 100%; height: auto; }
 
 .kw-section-foot { margin-top: var(--space-6); }
 
+/* Çok geniş ekranda içerik alanı 1320px'te kalırsa iki yanda büyük boşluk kalıyor */
+@media (min-width: 1600px) { .container { max-width: 1480px; } }
+
 /* ---------------------------------------------------------------- Hero */
 .kw-hero { padding: var(--space-8) 0 var(--space-7); }
 .kw-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: center; }
@@ -301,15 +304,11 @@ img { max-width: 100%; height: auto; }
 
 .kw-hero-media { position: relative; margin: 0; }
 .kw-hero-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
-/* Geniş ekranda görsel kapsayıcının dışına, pencerenin sağ kenarına kadar uzanır;
-   metin sol kenarda, görsel sağ kenarda: iki sütun ayrı birer kutu gibi durmaz. */
-.kw-hero { overflow-x: clip; }
+/* Geniş ekranda görsel ekranı doldurmaz; slayt düğmeleri ilk ekranda kalır.
+   Görsel kapsayıcının içinde durur: sol ve sağ boşluk eşit, kompozisyon dengeli. */
 @media (min-width: 992px) {
-    .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((960px - 100vw) / 2 - 12px); }
-    .kw-hero-grid.has-media .kw-hero-media img { aspect-ratio: auto; height: clamp(320px, 56vh, 520px);   /* geniş ekranda görsel ekranı doldurmasın; slayt düğmeleri ilk ekranda kalsın */ border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .kw-hero-grid.has-media .kw-hero-media img { aspect-ratio: auto; height: clamp(320px, 56vh, 520px); }
 }
-@media (min-width: 1200px) { .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((1140px - 100vw) / 2 - 12px); } }
-@media (min-width: 1400px) { .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((1320px - 100vw) / 2 - 12px); } }
 
 /* Sayfa yüklenişi: başlık, metin ve düğmeler sırayla yerine oturur (tek orkestre an) */
 .kw-hero-intro > * { animation: kw-rise 560ms var(--ease-out) both; }
