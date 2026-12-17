@@ -277,7 +277,7 @@ img { max-width: 100%; height: auto; }
 .kw-hero { padding: var(--space-8) 0 var(--space-7); }
 .kw-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: center; }
 @media (min-width: 992px) {
-    .kw-hero { padding: var(--space-9) 0 var(--space-8); }
+    .kw-hero { padding: var(--space-7) 0; }
     .kw-hero-grid.has-media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--space-8); }
 }
 .kw-hero-title {
@@ -306,7 +306,7 @@ img { max-width: 100%; height: auto; }
 .kw-hero { overflow-x: clip; }
 @media (min-width: 992px) {
     .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((960px - 100vw) / 2 - 12px); }
-    .kw-hero-grid.has-media .kw-hero-media img { aspect-ratio: 5 / 4; border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .kw-hero-grid.has-media .kw-hero-media img { aspect-ratio: auto; height: clamp(320px, 56vh, 520px);   /* geniş ekranda görsel ekranı doldurmasın; slayt düğmeleri ilk ekranda kalsın */ border-radius: var(--radius-md) 0 0 var(--radius-md); }
 }
 @media (min-width: 1200px) { .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((1140px - 100vw) / 2 - 12px); } }
 @media (min-width: 1400px) { .kw-hero-grid.has-media .kw-hero-media { margin-right: calc((1320px - 100vw) / 2 - 12px); } }
