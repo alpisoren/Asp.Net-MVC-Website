@@ -1,0 +1,93 @@
+# Sürekli entegrasyon: derleme (uyarılar hata sayılır), testler (SQL Server konteyneri ile),
+# bilinen açığı olan NuGet paketi denetimi ve Docker imajı derlemesi.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  derle-test:
+    name: Derleme ve testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Linux'ta LocalDB yok: Veritabani testleri bu SQL Server konteynerine bağlanır.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci_Test_Sifre_2026!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci_Test_Sifre_2026!' -Q 'SELECT 1' -b"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Paketleri geri yükle
+        run: dotnet restore CorporateWebsite.Tests/CorporateWebsite.Tests.csproj
+
+      - name: Derle (uyarılar hata)
+        run: dotnet build CorporateWebsite.Tests/CorporateWebsite.Tests.csproj -c Release --no-restore -warnaserror
+
+      - name: Testler
+        env:
+          KURUMSAL_TEST_SUNUCU: "Server=localhost,1433;User Id=sa;Password=Ci_Test_Sifre_2026!;TrustServerCertificate=True;Connect Timeout=60"
+        run: dotnet test CorporateWebsite.Tests/CorporateWebsite.Tests.csproj -c Release --no-build --logger "trx;LogFileName=sonuclar.trx" --results-directory TestSonuclari
+
+      - name: Test sonuçlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-sonuclari
+          path: TestSonuclari
+          if-no-files-found: ignore
+
+      - name: Bilinen açığı olan paket denetimi
+        run: |
+          dotnet list CorporateWebsite/CorporateWebsite.csproj package --vulnerable --include-transitive --format json > acik-paketler.json
+          adet=$(jq '[.projects[].frameworks[]? | (.topLevelPackages // [])[], (.transitivePackages // [])[] | select(.vulnerabilities != null and (.vulnerabilities | length) > 0)] | length' acik-paketler.json)
+          if [ "$adet" -gt 0 ]; then
+            dotnet list CorporateWebsite/CorporateWebsite.csproj package --vulnerable --include-transitive
+            echo "::error::Bilinen açığı olan $adet paket var."
+            exit 1
+          fi
+          echo "Bilinen açığı olan paket yok."
+
+  docker:
+    name: Docker imajı
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: İmajı derle (push yok)
+        run: docker build -t kurumsal-web:ci .
+
+      - name: İmajı doğrula
+        run: |
+          docker image inspect kurumsal-web:ci --format 'Boyut: {{.Size}} bayt'
+          docker run --rm --entrypoint ls kurumsal-web:ci /uygulama/CorporateWebsite.dll
