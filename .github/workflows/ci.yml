@@ -41,7 +41,7 @@ jobs:
           --health-start-period 20s
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # SDK sürümü kök dizindeki global.json'dan gelir (yerelde ve CI'da aynı .NET 10 SDK).
       - uses: actions/setup-dotnet@v5
@@ -83,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: İmajı derle (push yok)
         run: docker build -t kurumsal-web:ci .
