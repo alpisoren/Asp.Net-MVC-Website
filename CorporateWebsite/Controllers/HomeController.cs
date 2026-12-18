@@ -553,7 +553,7 @@ namespace CorporateWebsite.Controllers
         [Route("favicon.ico")]
         public ActionResult Favicon()
         {
-            return RedirectPermanent("/Content/SiteLayout/assets/img/favicon.png");
+            return RedirectPermanent("/Content/SiteLayout/assets/img/favicon-48.png");
         }
 
         /// <summary>
