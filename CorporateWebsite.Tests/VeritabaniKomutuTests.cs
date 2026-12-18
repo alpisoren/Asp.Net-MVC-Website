@@ -1,6 +1,6 @@
 using CorporateWebsite.Helper;
-using Microsoft.Data.SqlClient;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Npgsql;
 using System;
 
 namespace CorporateWebsite.Tests
@@ -13,13 +13,16 @@ namespace CorporateWebsite.Tests
         {
             Assert.IsNull(VeritabaniKomutu.KullaniciKontrol("kurumsal_web", "Guclu-Sifre-123"));
 
-            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("sa", "Guclu-Sifre-123"), "Amaç sa'dan kurtulmak");
-            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("SA", "Guclu-Sifre-123"));
-            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kw]; DROP LOGIN sa;--", "Guclu-Sifre-123"));
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("postgres", "Guclu-Sifre-123"), "Amaç yönetici rolünden kurtulmak");
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("neondb_owner", "Guclu-Sifre-123"), "Veritabanı sahibi olamaz");
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("pg_monitor", "Guclu-Sifre-123"));
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kw\"; DROP ROLE x;--", "Guclu-Sifre-123"));
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("Kurumsal", "Guclu-Sifre-123"), "Büyük harf: PostgreSQL'de tırnak gerektirir");
             Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("1abc", "Guclu-Sifre-123"));
             Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("ab", "Guclu-Sifre-123"));
             Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kurumsal_web", ""));
             Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kurumsal_web", null));
+            Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kurumsal_web", "kisa"));
             Assert.IsNotNull(VeritabaniKomutu.KullaniciKontrol("kurumsal_web", new string('x', 129)));
         }
 
@@ -27,11 +30,11 @@ namespace CorporateWebsite.Tests
         public void UygulamaKullanicisiniHazirla_gecersiz_adla_SQL_calistirmaz()
         {
             Assert.ThrowsExactly<ArgumentException>(() =>
-                VeritabaniKomutu.UygulamaKullanicisiniHazirla("Server=yok;Connect Timeout=1", "sa", "Guclu-Sifre-123"));
+                VeritabaniKomutu.UygulamaKullanicisiniHazirla("Host=yok;Timeout=1", "postgres", "Guclu-Sifre-123"));
         }
     }
 
-    /// <summary>Uygulama kullanıcısının gerçekten en az yetkiyle oluştuğu, geçici veritabanında doğrulanır.</summary>
+    /// <summary>Uygulama rolünün gerçekten en az yetkiyle oluştuğu, geçici veritabanında doğrulanır.</summary>
     [TestClass]
     [TestCategory("Veritabani")]
     public class VeritabaniKomutuVeritabaniTests
@@ -42,61 +45,77 @@ namespace CorporateWebsite.Tests
             VeritabaniTestOrtami.Hazirla();
         }
 
-        private static object Tek(SqlConnection b, string sql, string kullanici)
+        private static object Tek(NpgsqlConnection b, string sql, string rol)
         {
-            using (var k = new SqlCommand(sql, b))
+            using (var k = new NpgsqlCommand(sql, b))
             {
-                k.Parameters.AddWithValue("@k", kullanici);
+                k.Parameters.AddWithValue("r", rol);
                 return k.ExecuteScalar();
             }
         }
 
-        /// <summary>Kullanıcının kimliğine bürünüp (EXECUTE AS) yetkisini sorar.</summary>
-        private static int YetkiVarMi(SqlConnection b, string kullanici, string nesne, string tur, string yetki)
+        private static bool TabloYetkisi(NpgsqlConnection b, string rol, string tablo, string yetki)
         {
-            var sql = "EXECUTE AS LOGIN = @k; "
-                      + "SELECT HAS_PERMS_BY_NAME(" + (nesne == null ? "DB_NAME()" : "N'" + nesne + "'") + ", N'" + tur + "', N'" + yetki + "'); "
-                      + "REVERT;";
-            return Convert.ToInt32(Tek(b, sql, kullanici));
+            return (bool)Tek(b, "SELECT has_table_privilege(@r, 'public.\"" + tablo + "\"', '" + yetki + "')", rol);
         }
 
         [TestMethod]
-        public void Uygulama_kullanicisi_yalnizca_okuyup_yazabilir_ve_tekrar_hazirlanabilir()
+        public void Uygulama_rolu_yalnizca_okuyup_yazabilir_ve_tekrar_hazirlanabilir()
         {
-            var kullanici = "test_kw_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            var rol = "test_kw_" + Guid.NewGuid().ToString("N").Substring(0, 8);
             const string sifre = "Test'Sifre_123!x"; // tırnak: dinamik SQL'de kaçışlama da sınanır
             var baglanti = VeritabaniTestOrtami.BaglantiMetni;
 
             try
             {
-                VeritabaniKomutu.UygulamaKullanicisiniHazirla(baglanti, kullanici, sifre);
-                VeritabaniKomutu.UygulamaKullanicisiniHazirla(baglanti, kullanici, sifre + "2"); // ikinci kez: şifre güncellenir, hata yok
+                VeritabaniKomutu.UygulamaKullanicisiniHazirla(baglanti, rol, sifre);
+                VeritabaniKomutu.UygulamaKullanicisiniHazirla(baglanti, rol, sifre + "2"); // ikinci kez: şifre güncellenir, hata yok
 
-                using (var b = new SqlConnection(baglanti))
+                using (var b = new NpgsqlConnection(baglanti))
                 {
                     b.Open();
-                    Assert.IsNotNull(Tek(b, "SELECT SUSER_ID(@k)", kullanici), "Giriş (login) oluşmalı");
-                    Assert.AreEqual(1, Convert.ToInt32(Tek(b, "SELECT IS_ROLEMEMBER('db_datareader', @k)", kullanici)));
-                    Assert.AreEqual(1, Convert.ToInt32(Tek(b, "SELECT IS_ROLEMEMBER('db_datawriter', @k)", kullanici)));
-                    Assert.AreEqual(0, Convert.ToInt32(Tek(b, "SELECT IS_ROLEMEMBER('db_owner', @k)", kullanici)));
-                    Assert.AreEqual(0, Convert.ToInt32(Tek(b, "SELECT IS_ROLEMEMBER('db_ddladmin', @k)", kullanici)));
-                    Assert.AreEqual(0, Convert.ToInt32(Tek(b, "SELECT IS_SRVROLEMEMBER('sysadmin', @k)", kullanici)));
+                    Assert.AreEqual(1L, Tek(b, "SELECT count(*) FROM pg_roles WHERE rolname = @r AND rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb", rol));
 
-                    Assert.AreEqual(1, YetkiVarMi(b, kullanici, "dbo.Admin", "OBJECT", "SELECT"));
-                    Assert.AreEqual(1, YetkiVarMi(b, kullanici, "dbo.Blog", "OBJECT", "INSERT"));
-                    Assert.AreEqual(1, YetkiVarMi(b, kullanici, "dbo.Blog", "OBJECT", "DELETE"));
-                    Assert.AreEqual(0, YetkiVarMi(b, kullanici, null, "DATABASE", "CREATE TABLE"), "Şema değiştirememeli");
-                    Assert.AreEqual(0, YetkiVarMi(b, kullanici, "dbo.Blog", "OBJECT", "ALTER"));
-                    Assert.AreEqual(0, YetkiVarMi(b, kullanici, null, "DATABASE", "ALTER ANY USER"));
+                    Assert.IsTrue(TabloYetkisi(b, rol, "Admin", "SELECT"));
+                    Assert.IsTrue(TabloYetkisi(b, rol, "Blog", "INSERT"));
+                    Assert.IsTrue(TabloYetkisi(b, rol, "Blog", "DELETE"));
+                    Assert.IsTrue(TabloYetkisi(b, rol, "DataProtectionKeys", "INSERT"), "Çerez anahtarlarını yazabilmeli");
+                    Assert.IsTrue((bool)Tek(b, "SELECT has_sequence_privilege(@r, 'public.\"Blog_BlogId_seq\"', 'USAGE')", rol), "Yeni kayıt kimliği alabilmeli");
+                    Assert.IsFalse(TabloYetkisi(b, rol, "Blog", "TRUNCATE"));
+                    Assert.IsFalse((bool)Tek(b, "SELECT has_schema_privilege(@r, 'public', 'CREATE')", rol), "Şema değiştirememeli");
+                    Assert.IsFalse((bool)Tek(b, "SELECT pg_has_role(@r, (SELECT tableowner FROM pg_tables WHERE tablename = 'Blog'), 'MEMBER')", rol),
+                        "Tablo sahibinin yetkilerini devralmamalı (ALTER/DROP)");
+                }
+
+                // Yeni şifreyle gerçekten bağlanıp yazabilmeli.
+                var uygulama = new NpgsqlConnectionStringBuilder(baglanti) { Username = rol, Password = sifre + "2", Pooling = false };
+                using (var b = new NpgsqlConnection(uygulama.ConnectionString))
+                {
+                    b.Open();
+                    using (var k = new NpgsqlCommand("INSERT INTO \"Kategori\" (\"KategoriAd\") VALUES ('rol testi') RETURNING \"KategoriId\"", b))
+                    {
+                        var id = Convert.ToInt32(k.ExecuteScalar());
+                        using (var s = new NpgsqlCommand("DELETE FROM \"Kategori\" WHERE \"KategoriId\" = " + id, b))
+                        {
+                            Assert.AreEqual(1, s.ExecuteNonQuery());
+                        }
+                    }
+                    using (var k = new NpgsqlCommand("CREATE TABLE yetkisiz (x int)", b))
+                    {
+                        Assert.ThrowsExactly<PostgresException>(() => k.ExecuteNonQuery(), "Tablo oluşturamamalı");
+                    }
                 }
             }
             finally
             {
-                using (var b = new SqlConnection(baglanti))
+                using (var b = new NpgsqlConnection(baglanti))
                 {
                     b.Open();
-                    Tek(b, "IF DATABASE_PRINCIPAL_ID(@k) IS NOT NULL BEGIN DECLARE @s nvarchar(300) = N'DROP USER ' + QUOTENAME(@k); EXEC sp_executesql @s; END; "
-                           + "IF SUSER_ID(@k) IS NOT NULL BEGIN DECLARE @g nvarchar(300) = N'DROP LOGIN ' + QUOTENAME(@k); EXEC sp_executesql @g; END;", kullanici);
+                    // Rolün yetkileri ve varsayılan yetkileri bırakılmadan rol silinemez.
+                    using (var k = new NpgsqlCommand("DROP OWNED BY \"" + rol + "\"; DROP ROLE IF EXISTS \"" + rol + "\";", b))
+                    {
+                        k.ExecuteNonQuery();
+                    }
                 }
             }
         }

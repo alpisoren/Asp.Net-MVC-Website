@@ -1,30 +1,30 @@
-using CorporateWebsite.Migrations;
 using CorporateWebsite.Models.DataContext;
-using Microsoft.Data.SqlClient;
+using CorporateWebsite.Models.Model;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using System;
-using System.Data.Entity;
-using System.Data.Entity.Migrations;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace CorporateWebsite.Helper
 {
     /// <summary>
-    /// "dotnet CorporateWebsite.dll veritabani-guncelle" — yetkili bir bağlantıyla (ör. sa) bekleyen migration'ları
-    /// uygular ve uygulamanın kullanacağı en az yetkili SQL kullanıcısını hazırlar, sonra çıkar.
-    /// Böylece site, şema değiştirme ya da sunucu yönetme yetkisi olmayan bir kullanıcıyla çalışır:
-    /// bir açık olsa bile yalnızca bu veritabanının verisine erişilebilir.
-    /// Docker'da docker-compose.yml'deki "veritabani" servisi siteden önce bunu çalıştırır.
+    /// "dotnet CorporateWebsite.dll veritabani-guncelle" — yetkili bir bağlantıyla (veritabanı sahibi, ör. Neon'da
+    /// neondb_owner) bekleyen migration'ları uygular ve isteğe bağlı olarak uygulamanın kullanacağı en az yetkili
+    /// PostgreSQL rolünü hazırlar, sonra çıkar. Böylece site, şema değiştirme yetkisi olmayan bir rolle çalışabilir:
+    /// bir açık olsa bile yalnızca tablo verisine erişilebilir.
     /// </summary>
     public static class VeritabaniKomutu
     {
         public const string Ad = "veritabani-guncelle";
 
-        private static readonly Regex KullaniciDeseni = new Regex("^[A-Za-z_][A-Za-z0-9_]{2,63}$", RegexOptions.Compiled);
+        private static readonly Regex KullaniciDeseni = new Regex("^[a-z_][a-z0-9_]{2,62}$", RegexOptions.Compiled);
 
+        /// <param name="yonetimBaglantisi">Migration'ları uygulayacak bağlantı (bkz. PostgresBaglantisi.YonetimOku).</param>
         /// <param name="kullanici">appsettings → Veritabani:UygulamaKullanicisi. Boşsa yalnızca migration'lar uygulanır.</param>
         /// <param name="sifre">appsettings → Veritabani:UygulamaSifresi.</param>
-        public static int Calistir(string kullanici, string sifre)
+        public static int Calistir(string yonetimBaglantisi, string kullanici, string sifre)
         {
             Console.OutputEncoding = Encoding.UTF8;
             var hata = string.IsNullOrWhiteSpace(kullanici) ? null : KullaniciKontrol(kullanici, sifre);
@@ -34,43 +34,70 @@ namespace CorporateWebsite.Helper
                 return 2;
             }
 
-            Guncelle();
+            Guncelle(yonetimBaglantisi);
             Console.WriteLine("Migration'lar uygulandı.");
 
             if (!string.IsNullOrWhiteSpace(kullanici))
             {
-                UygulamaKullanicisiniHazirla(KurumsalDBContext.BaglantiMetni, kullanici.Trim(), sifre);
-                Console.WriteLine("Uygulama kullanıcısı hazır: " + kullanici.Trim() + " (yalnızca okuma/yazma).");
+                UygulamaKullanicisiniHazirla(yonetimBaglantisi, kullanici.Trim(), sifre);
+                Console.WriteLine("Uygulama rolü hazır: " + kullanici.Trim() + " (yalnızca tablo okuma/yazma).");
             }
             return 0;
         }
 
         /// <summary>
-        /// Veritabanını son migration'a getirir. Otomatik migration döneminden kalan veritabanları önce
-        /// Baslangic migration'ına bağlanır (MevcutVeritabaniUyumu). Bağlantının DDL yetkisi olmalıdır.
+        /// Veritabanını son migration'a getirir ve panelin kendisi oluşturamadığı tek kayıtlık tabloları
+        /// (site kimliği, Hakkımızda) boşsa varsayılan içerikle doldurur. Bağlantının tablo oluşturma yetkisi olmalıdır.
         /// </summary>
-        public static void Guncelle()
+        public static void Guncelle(string yonetimBaglantisi)
         {
-            Database.SetInitializer<KurumsalDBContext>(null);
-            MevcutVeritabaniUyumu.Hazirla();
-            new DbMigrator(new Configuration()).Update();
+            using (var db = new KurumsalDBContext(yonetimBaglantisi))
+            {
+                db.Database.Migrate();
+                BaslangicKayitlariniEkle(db);
+            }
         }
 
-        /// <summary>Kullanıcı adı ve şifre kullanılabilir mi? Uygunsa null, değilse hata mesajı.</summary>
+        /// <summary>Yalnızca tablo boşsa ekler; panelde düzenlenmiş kayıtlara dokunmaz.</summary>
+        public static void BaslangicKayitlariniEkle(KurumsalDBContext db)
+        {
+            if (!db.Kimlik.Any())
+            {
+                db.Kimlik.Add(new Kimlik
+                {
+                    Title = "Kurumsal",
+                    Keywords = "kurumsal, web sitesi",
+                    Description = "Kurumsal web sitesi. Başlık, açıklama ve logoyu yönetim panelindeki Site Kimliği sayfasından düzenleyin.",
+                    Unvan = "Kurumsal",
+                    SiteTemasi = SiteTemalari.VarsayilanKod
+                });
+            }
+            if (!db.Hakkimizda.Any())
+            {
+                db.Hakkimizda.Add(new Hakkimizda { Aciklama = "<p>Bu metni yönetim panelindeki Hakkımızda sayfasından düzenleyin.</p>" });
+            }
+            db.SaveChanges();
+        }
+
+        /// <summary>Rol adı ve şifre kullanılabilir mi? Uygunsa null, değilse hata mesajı.</summary>
         public static string KullaniciKontrol(string kullanici, string sifre)
         {
             var ad = (kullanici ?? "").Trim();
             if (!KullaniciDeseni.IsMatch(ad))
             {
-                return "Veritabani:UygulamaKullanicisi geçersiz: harf ya da _ ile başlamalı, yalnızca harf, rakam ve _ içermeli (3-64 karakter).";
+                return "Veritabani:UygulamaKullanicisi geçersiz: küçük harf ya da _ ile başlamalı, yalnızca küçük harf, rakam ve _ içermeli (3-63 karakter).";
             }
-            if (string.Equals(ad, "sa", StringComparison.OrdinalIgnoreCase))
+            if (ad == "postgres" || ad.StartsWith("pg_", StringComparison.Ordinal) || ad.EndsWith("_owner", StringComparison.Ordinal))
             {
-                return "Veritabani:UygulamaKullanicisi 'sa' olamaz; amaç uygulamayı sa ile çalıştırmamak.";
+                return "Veritabani:UygulamaKullanicisi bir yönetici ya da veritabanı sahibi rolü olamaz; amaç uygulamayı sahip yetkisiyle çalıştırmamak.";
             }
             if (string.IsNullOrEmpty(sifre))
             {
-                return "Veritabani:UygulamaSifresi boş (Docker: .env → SQL_UYGULAMA_SIFRE).";
+                return "Veritabani:UygulamaSifresi boş.";
+            }
+            if (sifre.Length < 12)
+            {
+                return "Veritabani:UygulamaSifresi en az 12 karakter olmalı (Neon kısa şifreleri reddeder).";
             }
             if (sifre.Length > 128)
             {
@@ -80,11 +107,12 @@ namespace CorporateWebsite.Helper
         }
 
         /// <summary>
-        /// SQL Server girişini (login) oluşturur ya da şifresini günceller, veritabanında kullanıcısını açar ve
-        /// yalnızca db_datareader + db_datawriter rollerini verir (şema değiştiremez, sunucuyu yönetemez).
-        /// Tekrar çalıştırılabilir. Yedekten geri yüklenmiş veritabanında kopmuş kullanıcıyı girişe yeniden bağlar.
+        /// PostgreSQL rolünü oluşturur ya da şifresini günceller ve yalnızca bu veritabanının public şemasındaki
+        /// tablolarda okuma/yazma (SELECT, INSERT, UPDATE, DELETE) ve dizilerde (sequence) kullanım yetkisi verir.
+        /// Rol tablo oluşturamaz, silemez, başka rol yönetemez. Sonradan eklenen tablolar için varsayılan yetkiler de ayarlanır.
+        /// Tekrar çalıştırılabilir.
         /// </summary>
-        /// <param name="yetkiliBaglanti">Hedef veritabanına, giriş oluşturma yetkisiyle (ör. sa) bağlantı.</param>
+        /// <param name="yetkiliBaglanti">Hedef veritabanına, rol oluşturma yetkisiyle (veritabanı sahibi) bağlantı.</param>
         public static void UygulamaKullanicisiniHazirla(string yetkiliBaglanti, string kullanici, string sifre)
         {
             var hata = KullaniciKontrol(kullanici, sifre);
@@ -93,29 +121,33 @@ namespace CorporateWebsite.Helper
                 throw new ArgumentException(hata);
             }
 
-            // Ad ve şifre parametre olarak gider; dinamik SQL'e QUOTENAME ile kaçışlanarak girer.
+            // Ad ve şifre parametre olarak oturum ayarına yazılır; DO bloğunda format(%I, %L) ile kaçışlanarak SQL'e girer.
             const string sql = @"
-DECLARE @komut nvarchar(max);
+SELECT set_config('kurumsal.rol', @kullanici, false), set_config('kurumsal.sifre', @sifre, false);
+DO $$
+DECLARE
+    rol text := current_setting('kurumsal.rol');
+    sifre text := current_setting('kurumsal.sifre');
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = rol) THEN
+        EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', rol, sifre);
+    ELSE
+        EXECUTE format('ALTER ROLE %I WITH LOGIN PASSWORD %L', rol, sifre);
+    END IF;
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), rol);
+    EXECUTE format('GRANT USAGE ON SCHEMA public TO %I', rol);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', rol);
+    EXECUTE format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO %I', rol);
+    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', rol);
+    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO %I', rol);
+END $$;
+SELECT set_config('kurumsal.sifre', '', false);";
 
-SET @komut = CASE WHEN SUSER_ID(@kullanici) IS NULL THEN N'CREATE LOGIN ' ELSE N'ALTER LOGIN ' END
-    + QUOTENAME(@kullanici) + N' WITH PASSWORD = ' + QUOTENAME(@sifre, '''');
-EXEC sp_executesql @komut;
-
-IF DATABASE_PRINCIPAL_ID(@kullanici) IS NULL
-    SET @komut = N'CREATE USER ' + QUOTENAME(@kullanici) + N' FOR LOGIN ' + QUOTENAME(@kullanici);
-ELSE
-    SET @komut = N'ALTER USER ' + QUOTENAME(@kullanici) + N' WITH LOGIN = ' + QUOTENAME(@kullanici);
-EXEC sp_executesql @komut;
-
-SET @komut = N'ALTER ROLE db_datareader ADD MEMBER ' + QUOTENAME(@kullanici) + N'; '
-           + N'ALTER ROLE db_datawriter ADD MEMBER ' + QUOTENAME(@kullanici) + N';';
-EXEC sp_executesql @komut;";
-
-            using (var baglanti = new SqlConnection(yetkiliBaglanti))
-            using (var komut = new SqlCommand(sql, baglanti))
+            using (var baglanti = new NpgsqlConnection(PostgresBaglantisi.Npgsql(yetkiliBaglanti)))
+            using (var komut = new NpgsqlCommand(sql, baglanti))
             {
-                komut.Parameters.Add("@kullanici", System.Data.SqlDbType.NVarChar, 128).Value = kullanici.Trim();
-                komut.Parameters.Add("@sifre", System.Data.SqlDbType.NVarChar, 128).Value = sifre;
+                komut.Parameters.AddWithValue("kullanici", kullanici.Trim());
+                komut.Parameters.AddWithValue("sifre", sifre);
                 baglanti.Open();
                 komut.ExecuteNonQuery();
             }

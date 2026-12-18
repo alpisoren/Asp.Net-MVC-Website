@@ -1,4 +1,5 @@
 ﻿using CorporateWebsite.Helper;
+using Microsoft.EntityFrameworkCore;
 using CorporateWebsite.Models.DataContext;
 using CorporateWebsite.Models.Model;
 using CorporateWebsite.Models.ViewModel;
@@ -9,7 +10,7 @@ using System.Linq;
 
 namespace CorporateWebsite.Tests
 {
-    /// <summary>Servislerin iş kuralları, gerçek (geçici) bir SQL Server veritabanına karşı.</summary>
+    /// <summary>Servislerin iş kuralları, gerçek (geçici) bir PostgreSQL veritabanına karşı.</summary>
     [TestClass]
     [TestCategory("Veritabani")]
     public class ServisVeritabaniTests
@@ -220,7 +221,7 @@ namespace CorporateWebsite.Tests
         public void Yonetici_kendini_ve_son_Admini_silemez()
         {
             // Bu test kendi verisini kullanır: Admin tablosunda tek Admin bırakılır.
-            db.Database.ExecuteSqlCommand("DELETE FROM Admin");
+            db.Database.ExecuteSqlRaw("DELETE FROM \"Admin\"");
             var admin = new Admin { Eposta = Benzersiz("a").Replace(" ", "") + "@test.local", Sifre = SifreHelper.Hashle("Gecici-Sifre-123"), Yetki = Yetkiler.Admin };
             var editor = new Admin { Eposta = Benzersiz("e").Replace(" ", "") + "@test.local", Sifre = SifreHelper.Hashle("Gecici-Sifre-123"), Yetki = Yetkiler.Editor };
             db.Admin.Add(admin);

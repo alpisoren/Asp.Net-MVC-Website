@@ -10,9 +10,7 @@ namespace CorporateWebsite.Models.Model
     [Table("Kimlik")]
     public class Kimlik
     {
-        // Veritabanındaki kolon adı tarihsel olarak "Kimlikd"; şemayı değiştirmeden C# tarafında düzeltildi.
         [Key]
-        [Column("Kimlikd")]
         public int KimlikId { get; set; }
 
         [DisplayName("Site Başlık")]

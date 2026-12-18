@@ -1,23 +1,23 @@
+using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using System;
-using System.Data.Entity.Infrastructure;
 using System.IO;
 
 namespace CorporateWebsite.Models.DataContext
 {
     /// <summary>
-    /// Tasarım zamanı (EF6 komut satırı aracı: migrations add/list) için bağlam fabrikası.
-    /// Uygulama çalışırken kullanılmaz; bağlantıyı sırasıyla ortam değişkeninden (ConnectionStrings__KurumsalDB)
+    /// Tasarım zamanı (dotnet ef migrations add / list) için bağlam fabrikası.
+    /// Uygulama çalışırken kullanılmaz; bağlantıyı ortam değişkeninden (ConnectionStrings__KurumsalDB, DATABASE_URL)
     /// ya da çalışma klasöründeki appsettings.json / appsettings.Development.json'dan okur.
     /// </summary>
-    public class KurumsalDBContextFabrikasi : IDbContextFactory<KurumsalDBContext>
+    public class KurumsalDBContextFabrikasi : IDesignTimeDbContextFactory<KurumsalDBContext>
     {
-        public KurumsalDBContext Create()
+        public KurumsalDBContext CreateDbContext(string[] args)
         {
             return new KurumsalDBContext(KurumsalDBContext.BaglantiMetni ?? TasarimBaglantisi());
         }
 
-        /// <summary>Uygulama dışında (EF6 aracı) bağlantı dizesi: ortam değişkeni ya da appsettings(.Development).json.</summary>
+        /// <summary>Uygulama dışında (EF aracı) bağlantı dizesi: ortam değişkeni ya da appsettings(.Development).json.</summary>
         public static string TasarimBaglantisi()
         {
             var ayarlar = new ConfigurationBuilder()
@@ -26,10 +26,10 @@ namespace CorporateWebsite.Models.DataContext
                 .AddJsonFile("appsettings.Development.json", optional: true)
                 .AddEnvironmentVariables()
                 .Build();
-            var baglanti = ayarlar.GetConnectionString("KurumsalDB");
+            var baglanti = PostgresBaglantisi.Oku(ayarlar);
             if (string.IsNullOrWhiteSpace(baglanti))
             {
-                throw new InvalidOperationException("Tasarım zamanı bağlantısı bulunamadı: CorporateWebsite klasöründe çalıştırın ya da ConnectionStrings__KurumsalDB ortam değişkenini verin.");
+                throw new InvalidOperationException("Tasarım zamanı bağlantısı bulunamadı: CorporateWebsite klasöründe çalıştırın ya da ConnectionStrings__KurumsalDB / DATABASE_URL ortam değişkenini verin.");
             }
             return baglanti;
         }

@@ -12,11 +12,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Veri katmanı: mevcut veritabanı ve migration'lar korunur (EF6, .NET 10'da da çalışır) -->
-    <PackageReference Include="EntityFramework" Version="6.5.2" />
-    <PackageReference Include="Microsoft.EntityFramework.SqlServer" Version="6.5.2" />
+    <!-- Veri katmanı: EF Core + PostgreSQL (Neon); çerez anahtarları da veritabanında -->
     <!-- Zengin metin temizleme -->
     <PackageReference Include="HtmlSanitizer" Version="10.0.1120" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!-- Sayfalama -->
     <PackageReference Include="X.PagedList.Mvc.Core" Version="10.6.0" />
     <!-- Resim küçültme (MIT); Linux/Docker için yerel kütüphane -->

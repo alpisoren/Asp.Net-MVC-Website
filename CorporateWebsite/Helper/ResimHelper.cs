@@ -2,17 +2,17 @@
 using SkiaSharp;
 using System;
 using System.IO;
+using System.Diagnostics;
 using System.Linq;
 
 namespace CorporateWebsite.Helper
 {
     /// <summary>
     /// Resim yükleme: doğrular, kutuya sığdırır (en-boy oranı korunur, küçükler büyütülmez) ve
-    /// wwwroot/Uploads/{klasor}/ altına GUID adla kaydeder. Görsel işleme SkiaSharp (MIT) ile yapılır.
+    /// <see cref="Depo"/>'ya GUID adla kaydeder (wwwroot/Uploads ya da Vercel Blob). Görsel işleme SkiaSharp (MIT) ile yapılır.
     /// </summary>
     public static class ResimHelper
     {
-        private const string YuklemeKoku = "/Uploads/";
         private const int MaksimumBoyut = 4 * 1024 * 1024; // 4 MB
         private const int JpegKalitesi = 88;
         /// <summary>Çözülecek en büyük resim (40 MP ≈ 160 MB bellek). Dosya 4 MB olsa da piksel sayısı çok büyük olabilir.</summary>
@@ -20,10 +20,19 @@ namespace CorporateWebsite.Helper
         private const string GecersizResim = "Geçerli bir resim dosyası değil.";
         private static readonly string[] IzinliUzantilar = { ".jpg", ".jpeg", ".png" };
 
+        private static IResimDeposu depo;
+
         /// <summary>wwwroot klasörünün tam yolu (Program.cs açılışta ayarlar; testler geçici klasör verir).</summary>
         public static string KokKlasor { get; set; }
 
-        /// <summary>Başarılıysa site içi URL'yi (/Uploads/...), değilse null döner ve hata mesajını doldurur.</summary>
+        /// <summary>Resimlerin yazıldığı yer. Ayarlanmamışsa <see cref="KokKlasor"/> altındaki Uploads klasörü.</summary>
+        public static IResimDeposu Depo
+        {
+            get { return depo ?? new DiskResimDeposu(KokKlasor); }
+            set { depo = value; }
+        }
+
+        /// <summary>Başarılıysa resmin adresini (/Uploads/... ya da Blob adresi), değilse null döner ve hata mesajını doldurur.</summary>
         public static string Kaydet(IFormFile dosya, string klasor, int genislik, int yukseklik, out string hata)
         {
             hata = null;
@@ -64,21 +73,28 @@ namespace CorporateWebsite.Helper
                 var yeniYukseklik = Math.Max(1, (int)Math.Round(kaynak.Height * oran));
 
                 var dosyaAdi = Guid.NewGuid().ToString("N") + uzanti;
-                var url = YuklemeKoku + klasor + "/" + dosyaAdi;
-                var hedefKlasor = Path.Combine(KokKlasorGerekli(), "Uploads", klasor);
-                Directory.CreateDirectory(hedefKlasor); // ilk yüklemede klasör yoksa oluştur
-
                 var bicim = uzanti == ".png" ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg;
+                byte[] bayt;
                 using (var hedef = oran < 1.0
                            ? kaynak.Resize(new SKImageInfo(yeniGenislik, yeniYukseklik), new SKSamplingOptions(SKCubicResampler.Mitchell))
                            : null)
                 using (var resim = SKImage.FromBitmap(hedef ?? kaynak))
                 using (var veri = resim.Encode(bicim, JpegKalitesi))
-                using (var cikis = File.Create(Path.Combine(hedefKlasor, dosyaAdi)))
                 {
-                    veri.SaveTo(cikis);
+                    bayt = veri.ToArray();
                 }
-                return url;
+
+                try
+                {
+                    return Depo.Yaz(klasor, dosyaAdi, bayt, bicim == SKEncodedImageFormat.Png ? "image/png" : "image/jpeg");
+                }
+                catch (Exception ex) when (ex is InvalidOperationException || ex is System.Net.Http.HttpRequestException
+                                           || ex is System.Threading.Tasks.TaskCanceledException || ex is IOException)
+                {
+                    Trace.TraceError("Resim kaydedilemedi: " + ex);
+                    hata = "Resim kaydedilemedi, lütfen tekrar deneyin.";
+                    return null;
+                }
             }
         }
 
@@ -146,30 +162,21 @@ namespace CorporateWebsite.Helper
             return new SKMatrix(scaleX, skewX, transX, skewY, scaleY, transY, 0, 0, 1);
         }
 
-        /// <summary>Sadece /Uploads/ altındaki dosyaları siler; boş ya da dışarıyı gösteren yolları yok sayar.</summary>
+        /// <summary>
+        /// Resmi depodan siler (yalnızca deponun verdiği adresler; boş ya da dışarıyı gösteren yollar yok sayılır).
+        /// Silinemezse kayıt işlemi bozulmaz: hata günlüğe yazılır, dosya artık kullanılmayan bir kalıntı olarak kalır.
+        /// </summary>
         public static void Sil(string url)
         {
-            if (string.IsNullOrWhiteSpace(url) || !url.StartsWith(YuklemeKoku, StringComparison.OrdinalIgnoreCase))
+            try
             {
-                return;
+                Depo.Sil(url);
             }
-
-            var kok = Path.GetFullPath(Path.Combine(KokKlasorGerekli(), "Uploads")) + Path.DirectorySeparatorChar;
-            var tamYol = Path.GetFullPath(Path.Combine(KokKlasorGerekli(), url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)));
-            if (!tamYol.StartsWith(kok, StringComparison.OrdinalIgnoreCase))
+            catch (Exception ex) when (ex is InvalidOperationException || ex is System.Net.Http.HttpRequestException
+                                       || ex is System.Threading.Tasks.TaskCanceledException || ex is IOException)
             {
-                return;
+                Trace.TraceError("Resim silinemedi (" + url + "): " + ex);
             }
-
-            if (File.Exists(tamYol))
-            {
-                File.Delete(tamYol);
-            }
-        }
-
-        private static string KokKlasorGerekli()
-        {
-            return KokKlasor ?? throw new InvalidOperationException("ResimHelper.KokKlasor ayarlanmamış.");
         }
     }
 }

@@ -1,24 +1,25 @@
-# Kurumsal Web'i tek bir Linux sunucuda çalıştırır: site + SQL Server + Caddy (otomatik HTTPS).
+# Kurumsal Web'i tek bir Linux sunucuda çalıştırır: site + PostgreSQL + Caddy (otomatik HTTPS).
+# (Vercel + Neon ile yayın için docker-compose gerekmez: README → "Vercel + Neon ile yayın".)
 # Kullanım (sunucuda):
 #   cp .env.example .env      # değerleri doldurun
 #   docker compose up -d --build
 # Ayrıntılar: README → "Linux sunucuda yayın (Docker)".
 
 services:
-  # Tek seferlik hazırlık: "sa" ile migration'ları uygular ve sitenin kullanacağı en az yetkili SQL kullanıcısını
-  # (yalnızca okuma/yazma) oluşturur ya da şifresini .env'deki değere günceller, sonra çıkar. Her "up"ta yeniden çalışır.
+  # Tek seferlik hazırlık: veritabanı sahibiyle migration'ları uygular ve sitenin kullanacağı en az yetkili rolü
+  # (yalnızca tablo okuma/yazma) oluşturur ya da şifresini .env'deki değere günceller, sonra çıkar. Her "up"ta yeniden çalışır.
   veritabani:
     build: .
     image: kurumsal-web
     command: ["veritabani-guncelle"]
     restart: "no"
     depends_on:
-      sqlserver:
+      postgres:
         condition: service_healthy
     environment:
-      ConnectionStrings__KurumsalDB: "Server=sqlserver;Database=KurumsalDB;User Id=sa;Password=${SQL_SA_SIFRE};TrustServerCertificate=True;Connect Timeout=60"
+      ConnectionStrings__KurumsalDB: "Host=postgres;Database=kurumsal;Username=postgres;Password=${PG_SAHIP_SIFRE}"
       Veritabani__UygulamaKullanicisi: "kurumsal_web"
-      Veritabani__UygulamaSifresi: "${SQL_UYGULAMA_SIFRE:?.env içinde SQL_UYGULAMA_SIFRE gerekli}"
+      Veritabani__UygulamaSifresi: "${PG_UYGULAMA_SIFRE:?.env içinde PG_UYGULAMA_SIFRE gerekli}"
 
   web:
     build: .
@@ -28,8 +29,8 @@ services:
       veritabani:
         condition: service_completed_successfully
     environment:
-      # Site "sa" ile DEĞİL, yalnızca veri okuyup yazabilen kullanıcıyla bağlanır; şema değişikliğini "veritabani" yapar.
-      ConnectionStrings__KurumsalDB: "Server=sqlserver;Database=KurumsalDB;User Id=kurumsal_web;Password=${SQL_UYGULAMA_SIFRE};TrustServerCertificate=True;Connect Timeout=60"
+      # Site veritabanı sahibiyle DEĞİL, yalnızca veri okuyup yazabilen rolle bağlanır; şema değişikliğini "veritabani" yapar.
+      ConnectionStrings__KurumsalDB: "Host=postgres;Database=kurumsal;Username=kurumsal_web;Password=${PG_UYGULAMA_SIFRE}"
       Veritabani__AcilistaGuncelle: "false"
       Site__SiteAdresi: "https://${ALAN_ADI}"
       # Yalnızca kendi alan adına gelen istekler işlenir (sahte Host başlığı reddedilir).
@@ -49,24 +50,24 @@ services:
     expose:
       - "8080"
 
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+  postgres:
+    image: postgres:17
     restart: unless-stopped
     environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_PID: "Express"          # ücretsiz sürüm (veritabanı başına 10 GB)
-      MSSQL_SA_PASSWORD: "${SQL_SA_SIFRE}"
+      POSTGRES_DB: "kurumsal"
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${PG_SAHIP_SIFRE:?.env içinde PG_SAHIP_SIFRE gerekli}"
       TZ: "Europe/Istanbul"
     volumes:
-      - sql-verisi:/var/opt/mssql
-      - ./yedek:/var/opt/mssql/yedek   # BACKUP DATABASE ... TO DISK='/var/opt/mssql/yedek/...'
-    # Port dışarı AÇILMAZ; yalnızca bu ağdaki "web" servisi erişir.
+      - pg-verisi:/var/lib/postgresql/data
+      - ./yedek:/yedek   # pg_dump -U postgres -Fc kurumsal -f /yedek/...
+    # Port dışarı AÇILMAZ; yalnızca bu ağdaki servisler erişir.
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kurumsal"]
       interval: 10s
       timeout: 5s
       retries: 12
-      start_period: 30s
+      start_period: 20s
 
   caddy:
     image: caddy:2
@@ -87,6 +88,6 @@ services:
 volumes:
   yuklemeler:
   uygulama-verisi:
-  sql-verisi:
+  pg-verisi:
   caddy-verisi:
   caddy-ayar:

@@ -1,4 +1,5 @@
 ﻿using CorporateWebsite.Helper;
+using Microsoft.EntityFrameworkCore;
 using CorporateWebsite.Models.DataContext;
 using CorporateWebsite.Models.Model;
 using CorporateWebsite.Models.ViewModel;
