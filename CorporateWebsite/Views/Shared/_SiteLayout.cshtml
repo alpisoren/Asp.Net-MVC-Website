@@ -4,6 +4,8 @@
     var iletisim = ViewBag.Iletisim;
     string unvan = kimlik?.Unvan ?? kimlik?.Title ?? "Kurumsal";
     string logo = kimlik?.LogoUrl;
+    // Panelden seçilen hazır renk teması (Helper/SiteTemalari.cs, css/site-temalari.css)
+    var siteTemasi = SiteTemalari.Bul(kimlik?.SiteTemasi as string);
 
     // Menüde bulunduğumuz sayfayı işaretle
     var aksiyon = (ViewContext.RouteData.Values["action"] as string) ?? "";
@@ -34,7 +36,7 @@
     string analitikKimligi = CorporateWebsite.Filters.GuvenlikBasliklariAttribute.AnalitikKimligi;
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-site-tema="@siteTemasi.Kod">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -45,7 +47,7 @@
         <meta name="google-site-verification" content="@Ayarlar.Site.GoogleSiteDogrulama">
     }
     <link rel="alternate" type="application/rss+xml" title="@(kimlik?.Title ?? unvan) — Blog" href="/rss.xml">
-    <meta name="theme-color" content="#F4F5F7">
+    <meta name="theme-color" content="@siteTemasi.AcikZemin">
     <meta name="color-scheme" content="light dark">
 
     <link href="/Content/SiteLayout/assets/img/favicon.png" rel="icon">
@@ -61,6 +63,7 @@
 
     <!-- Kurumsal tema (Bootstrap ızgarası üzerine; bkz. design-system/kurumsal-web/MASTER.md) -->
     <link href="~/Content/SiteLayout/css/tema.css" asp-append-version="true" rel="stylesheet">
+    <link href="~/Content/SiteLayout/css/site-temalari.css" asp-append-version="true" rel="stylesheet">
     <!-- Açık/koyu tema: sayfa çizilmeden uygulanır (defer YOK) -->
     <script src="~/Content/tema-gecis.js" asp-append-version="true"></script>
 </head>

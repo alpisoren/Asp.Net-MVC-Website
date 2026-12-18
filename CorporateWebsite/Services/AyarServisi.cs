@@ -64,6 +64,33 @@ namespace CorporateWebsite.Services
             return IslemSonucu.Tamam();
         }
 
+        /// <summary>Sitede kullanılan temanın kodu; kayıt ya da seçim yoksa varsayılan tema.</summary>
+        public SiteTemasi GecerliTema()
+        {
+            var kod = db.Kimlik.AsNoTracking().Select(x => x.SiteTemasi).FirstOrDefault();
+            return SiteTemalari.Bul(kod);
+        }
+
+        /// <summary>
+        /// Site temasını değiştirir (sitede kullanılan ilk Kimlik kaydına yazılır).
+        /// Tanınmayan kod reddedilir; Kimlik kaydı yoksa hata döner.
+        /// </summary>
+        public IslemSonucu SiteTemasiDegistir(string kod)
+        {
+            if (!SiteTemalari.Gecerli(kod))
+            {
+                return IslemSonucu.Hata("", "Geçerli bir tema seçin.");
+            }
+            var k = db.Kimlik.OrderBy(x => x.KimlikId).FirstOrDefault();
+            if (k == null)
+            {
+                return IslemSonucu.Hata("", "Önce site kimliği kaydı oluşturulmalı.");
+            }
+            k.SiteTemasi = SiteTemalari.Bul(kod).Kod;
+            db.SaveChanges();
+            return IslemSonucu.Tamam();
+        }
+
         // ---------------------------------------------------------------- Hakkımızda
 
         public List<Hakkimizda> HakkimizdaListele()

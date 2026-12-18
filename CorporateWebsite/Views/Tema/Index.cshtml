@@ -1,0 +1,55 @@
+@model CorporateWebsite.Helper.SiteTemasi
+@using CorporateWebsite.Helper
+@{
+    ViewBag.Title = "Site Teması";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Stiller {
+    @* Önizlemeler sitenin kendi tema dosyasını kullanır: burada görülen renkler sitedekiyle aynıdır *@
+    <link href="~/Content/SiteLayout/css/site-temalari.css" asp-append-version="true" rel="stylesheet" />
+}
+
+<p class="kp-muted">Ziyaretçi sitesinin renkleri. Her tema açık ve koyu modda okunaklı olacak şekilde hazırlandı; ziyaretçiler açık/koyu mod arasında yine kendileri geçebilir.</p>
+
+@Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+<form method="post" action="/Tema/Index">
+    @Html.AntiForgeryToken()
+    <fieldset class="kp-tema-secim">
+        <legend class="sr-only">Site teması</legend>
+        @foreach (var t in SiteTemalari.Hepsi)
+        {
+            var secili = t.Kod == Model.Kod;
+            <label class="kp-tema">
+                <span class="kp-tema-onizleme" aria-hidden="true">
+                    @foreach (var mod in new[] { "light", "dark" })
+                    {
+                        <span class="kp-tema-mod" data-site-tema="@t.Kod" data-theme="@mod">
+                            <span class="kp-tema-baslik">Kodhane<span class="kp-tema-imlec"></span></span>
+                            <span class="kp-tema-metin"></span>
+                            <span class="kp-tema-metin kp-tema-metin-kisa"></span>
+                            <span class="kp-tema-dugme"></span>
+                            <span class="kp-tema-bant"><span class="kp-tema-vurgu"></span></span>
+                        </span>
+                    }
+                </span>
+                <span class="kp-tema-etiket">
+                    <input type="radio" name="kod" value="@t.Kod" checked="@secili" />
+                    <span>
+                        <strong>@t.Ad</strong>
+                        @if (secili)
+                        {
+                            <span class="kp-tema-kullaniliyor">Sitede kullanılıyor</span>
+                        }
+                        <span class="kp-tema-aciklama">@t.Aciklama</span>
+                    </span>
+                </span>
+            </label>
+        }
+    </fieldset>
+
+    <div class="kp-form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i>Temayı uygula</button>
+        <a class="btn btn-default" href="/" target="_blank" rel="noopener">Siteyi yeni sekmede aç</a>
+    </div>
+</form>

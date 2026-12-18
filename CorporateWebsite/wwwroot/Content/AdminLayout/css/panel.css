@@ -453,3 +453,24 @@ input[type=date].form-control { color-scheme: light dark; }
 }
 .jodit_theme_dark .jodit-wysiwyg { background-color: var(--surface-2) !important; color: var(--text) !important; }
 .jodit_theme_dark .jodit-toolbar__box, .jodit_theme_dark .jodit-status-bar { background-color: var(--surface) !important; border-color: var(--border) !important; }
+
+/* ---------------------------------------------------------------- Site teması seçimi (Tema/Index)
+   Önizleme kutuları site-temalari.css'teki değişkenleri (data-site-tema + data-theme) kullanır. */
+.kp-tema-secim { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 16px 0 0; padding: 0; border: 0; }
+.kp-tema { display: block; margin: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-md, 10px); cursor: pointer; font-weight: 400; }
+.kp-tema:has(input:checked) { border-color: var(--heading); box-shadow: 0 0 0 2px var(--heading); }
+.kp-tema:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+.kp-tema-onizleme { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kp-tema-mod { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 0; border-radius: 6px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+.kp-tema-baslik { font-weight: 700; font-size: 14px; color: var(--ink); line-height: 1.1; }
+.kp-tema-imlec { display: inline-block; width: 6px; height: 11px; margin-left: 2px; background: var(--signal); border-radius: 1px; }
+.kp-tema-metin { height: 5px; border-radius: 3px; background: var(--muted); opacity: .55; }
+.kp-tema-metin-kisa { width: 60%; }
+.kp-tema-dugme { width: 48px; height: 14px; border-radius: 3px; background: var(--btn); }
+.kp-tema-bant { display: block; height: 16px; margin: 4px -10px 0; background: var(--band); padding: 5px 10px; }
+.kp-tema-vurgu { display: block; width: 30px; height: 6px; border-radius: 2px; background: var(--signal); }
+.kp-tema-etiket { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px 2px; }
+.kp-tema-etiket input { margin-top: 3px; }
+.kp-tema-etiket strong { display: block; color: var(--heading); }
+.kp-tema-aciklama { display: block; font-size: 13px; color: var(--muted, inherit); }
+.kp-tema-kullaniliyor { display: inline-block; font-size: 12px; font-weight: 700; color: var(--heading); margin-bottom: 2px; }

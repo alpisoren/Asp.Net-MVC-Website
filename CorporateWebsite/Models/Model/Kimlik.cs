@@ -36,5 +36,10 @@ namespace CorporateWebsite.Models.Model
         [DisplayName("Site Ünvan")]
         public string Unvan { get; set; }
 
+        /// <summary>Hazır site temasının kodu (Helper.SiteTemalari). Boşsa varsayılan tema kullanılır.</summary>
+        [DisplayName("Site Teması")]
+        [StringLength(30)]
+        public string SiteTemasi { get; set; }
+
     }
 }
