@@ -10,6 +10,9 @@
     var yorumlar = Model.Yorumlar.Where(y => y.Onayli).OrderByDescending(x => x.YorumId).ToList();
     var etiketler = EtiketHelper.Ayir(Model.Etiketler);
 }
+@section Betikler {
+    <script defer src="~/Content/SiteLayout/js/yorum.js" asp-append-version="true"></script>
+}
 
 <section class="kw-section">
     <div class="container">

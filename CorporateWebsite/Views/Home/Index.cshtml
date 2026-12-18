@@ -9,6 +9,13 @@
     string hakkimizdaOzet = ViewBag.HakkimizdaOzet;
     string unvan = kimlik?.Unvan ?? kimlik?.Title ?? "Kurumsal";
 }
+@section Betikler {
+    @if (Model.Count > 1)
+    {
+        @* Bootstrap JS yalnızca slayt gösterisi için gerekir (tek slayt ya da slaytsız ana sayfada yüklenmez) *@
+        <script defer src="~/Content/SiteLayout/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    }
+}
 
 @* ======= Hero ======= *@
 @if (Model.Count == 0)

@@ -1,7 +1,7 @@
 ﻿@model CorporateWebsite.Models.Model.Iletisim
 @{
     Layout = "~/Views/Shared/_SiteLayout.cshtml";
-    ViewBag.Title = "İletişim";
+    ViewBag.Title = "İletişim: adres, telefon ve iletişim formu";
     ViewBag.SayfaBasligi = "İletişim";
     ViewBag.CtaGizle = true; // bu sayfada "iletişime geçin" şeridine gerek yok
 
@@ -13,6 +13,9 @@
 
     string uyari = ViewBag.Uyari;
     bool uyariBasarili = ViewBag.UyariBasarili == true;
+}
+@section Betikler {
+    <script defer src="~/Content/SiteLayout/js/iletisim.js" asp-append-version="true"></script>
 }
 
 <section class="kw-section">

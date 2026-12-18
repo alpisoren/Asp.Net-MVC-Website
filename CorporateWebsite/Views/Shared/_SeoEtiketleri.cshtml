@@ -11,7 +11,7 @@
     string sayfaAdresi = canonical ?? SeoAdres.Mutlak(Context.Request, (Context.Request.Path + Context.Request.QueryString));
 
     // Paylaşım görseli: sayfanın kendi görseli, yoksa 1200×630 varsayılan görsel (büyük kart).
-    string resim = SeoAdres.Mutlak(Context.Request, seo.Resim ?? "/Content/SiteLayout/assets/img/paylasim-varsayilan.jpg");
+    string resim = SeoAdres.Mutlak(Context.Request, seo.Resim ?? Sema.VarsayilanGorsel);
     bool varsayilanResim = seo.Resim == null;
 
     // Konum (breadcrumb) yapılandırılmış verisi: layout'taki görünür konum çubuğuyla aynı bilgi

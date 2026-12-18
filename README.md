@@ -147,6 +147,17 @@ python tools\SiteSimgesi.py                                          # temanın 
 python tools\SiteSimgesi.py --harf A --zemin "#0B3D2E" --renk "#FFFFFF"
 ```
 
+## Bootstrap CSS'ini kırpma
+
+Ziyaretçi sitesi Bootstrap'ın ve Bootstrap Icons'un tamamını değil, yalnızca kullandığı kuralları yükler (`bootstrap.site.min.css`, `bootstrap-icons.site.min.css`; 215 KB yerine yaklaşık 38 KB). Görünümlere ya da site JS'ine yeni bir Bootstrap sınıfı veya `bi-*` simgesi eklediğinizde dosyaları yeniden üretin (Node.js gerekir):
+
+```powershell
+npm install --no-save purgecss@7
+node tools\css-kirp.cjs
+```
+
+Unutursanız `SiteCssTests` testi, kırpılmış dosyada olmayan sınıfın adını vererek düşer. Yönetim paneli kırpılmaz, tam dosyaları kullanmaya devam eder.
+
 ## Testler
 
 ```powershell
