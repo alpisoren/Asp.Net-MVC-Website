@@ -19,20 +19,22 @@ namespace CorporateWebsite.Tests
         [TestMethod]
         public void Kirpilmis_Bootstrap_gorunumlerde_kullanilan_siniflari_icerir()
         {
-            Karsilastir(@"assets\vendor\bootstrap\css\bootstrap.min.css", @"assets\vendor\bootstrap\css\bootstrap.site.min.css");
+            Karsilastir("assets/vendor/bootstrap/css/bootstrap.min.css", "assets/vendor/bootstrap/css/bootstrap.site.min.css");
         }
 
         [TestMethod]
         public void Kirpilmis_simge_CSSi_kullanilan_simgeleri_icerir()
         {
-            Karsilastir(@"assets\vendor\bootstrap-icons\bootstrap-icons.css", @"assets\vendor\bootstrap-icons\bootstrap-icons.site.min.css");
+            Karsilastir("assets/vendor/bootstrap-icons/bootstrap-icons.css", "assets/vendor/bootstrap-icons/bootstrap-icons.site.min.css");
         }
 
         private static void Karsilastir(string tamYol, string kirpikYol)
         {
             var site = SiteKlasoru();
-            var tam = File.ReadAllText(Path.Combine(site, "wwwroot", "Content", "SiteLayout", tamYol));
-            var kirpik = File.ReadAllText(Path.Combine(site, "wwwroot", "Content", "SiteLayout", kirpikYol));
+            // Yollar "/" ile yazılır ve parçalanarak birleştirilir: Linux'taki CI'da "\\" ayraç değildir
+            var kok = Path.Combine(site, "wwwroot", "Content", "SiteLayout");
+            var tam = File.ReadAllText(Path.Combine(new[] { kok }.Concat(tamYol.Split('/')).ToArray()));
+            var kirpik = File.ReadAllText(Path.Combine(new[] { kok }.Concat(kirpikYol.Split('/')).ToArray()));
 
             var eksik = KullanilanKelimeler(site)
                 .Where(k => SinifVar(tam, k) && !SinifVar(kirpik, k))
