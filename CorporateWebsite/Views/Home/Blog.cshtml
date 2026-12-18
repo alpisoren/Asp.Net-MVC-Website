@@ -5,7 +5,7 @@
     string q = string.IsNullOrEmpty(arama) ? "" : "q=" + Uri.EscapeDataString(arama);
     if (string.IsNullOrEmpty(arama))
     {
-        ViewBag.Title = Model.PageNumber > 1 ? "Blog - Sayfa " + Model.PageNumber : "Blog";
+        ViewBag.Title = "Blog: tüm yazılar" + (Model.PageNumber > 1 ? " - Sayfa " + Model.PageNumber : "");
         ViewBag.SayfaBasligi = "Blog";
     }
     else

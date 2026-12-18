@@ -71,7 +71,7 @@ namespace CorporateWebsite.Controllers
         /// <summary>Sayfanın SEO bilgisini oluşturur (layout'taki _SeoEtiketleri okur). Açıklama boşsa site açıklaması kullanılır.</summary>
         private SeoBilgisi SeoAyarla(string canonical, string aciklama)
         {
-            var seo = new SeoBilgisi { Canonical = canonical, Aciklama = string.IsNullOrWhiteSpace(aciklama) ? null : MetinHelper.Ozet(aciklama, 160) };
+            var seo = new SeoBilgisi { Canonical = canonical, Aciklama = string.IsNullOrWhiteSpace(aciklama) ? null : MetinHelper.Ozet(aciklama, 155) }; // "…" ile en fazla ~156 karakter
             ViewBag.Seo = seo;
             return seo;
         }

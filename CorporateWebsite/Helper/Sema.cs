@@ -9,6 +9,17 @@ namespace CorporateWebsite.Helper
     /// <summary>schema.org nesneleri (JSON-LD). Google'ın zengin sonuçlar için okuduğu alanlar doldurulur.</summary>
     public static class Sema
     {
+        /// <summary>Panelde logo yoksa kurum logosu: 180×180 site simgesi (Google logo için en az 112×112 ister).</summary>
+        public const string VarsayilanLogo = "/Content/SiteLayout/assets/img/apple-touch-icon.png";
+
+        /// <summary>Kendi görseli olmayan sayfaların paylaşım ve şema görseli (1200×630).</summary>
+        public const string VarsayilanGorsel = "/Content/SiteLayout/assets/img/paylasim-varsayilan.jpg";
+
+        private static string Logo(HttpRequest istek, Kimlik kimlik)
+        {
+            return SeoAdres.Mutlak(istek, string.IsNullOrEmpty(kimlik?.LogoUrl) ? VarsayilanLogo : kimlik.LogoUrl);
+        }
+
         private static Dictionary<string, object> Yeni(string tur)
         {
             return new Dictionary<string, object> { { "@context", "https://schema.org" }, { "@type", tur } };
@@ -39,10 +50,7 @@ namespace CorporateWebsite.Helper
             Ekle(d, "name", kimlik?.Unvan ?? kimlik?.Title);
             d["url"] = SeoAdres.Kok(istek) + "/";
             Ekle(d, "description", kimlik?.Description);
-            if (!string.IsNullOrEmpty(kimlik?.LogoUrl))
-            {
-                d["logo"] = SeoAdres.Mutlak(istek, kimlik.LogoUrl);
-            }
+            d["logo"] = Logo(istek, kimlik);
             if (iletisim != null)
             {
                 Ekle(d, "email", iletisim.Eposta);
@@ -96,18 +104,12 @@ namespace CorporateWebsite.Helper
             d["dateModified"] = Tarih(blog.GuncellemeTarihi ?? blog.YayinTarihi);
             d["inLanguage"] = "tr-TR";
             d["url"] = canonical;
-            if (!string.IsNullOrEmpty(blog.ResimURL))
-            {
-                d["image"] = new[] { SeoAdres.Mutlak(istek, blog.ResimURL) };
-            }
+            d["image"] = new[] { SeoAdres.Mutlak(istek, string.IsNullOrEmpty(blog.ResimURL) ? VarsayilanGorsel : blog.ResimURL) };
             d["author"] = string.IsNullOrWhiteSpace(blog.Yazar)
                 ? (object)new Dictionary<string, object> { { "@type", "Organization" }, { "@id", kok + "/#kurum" }, { "name", kimlik?.Unvan ?? kimlik?.Title }, { "url", kok + "/" } }
                 : new Dictionary<string, object> { { "@type", "Person" }, { "name", blog.Yazar } };
             var yayinci = new Dictionary<string, object> { { "@type", "Organization" }, { "@id", kok + "/#kurum" }, { "name", kimlik?.Unvan ?? kimlik?.Title } };
-            if (!string.IsNullOrEmpty(kimlik?.LogoUrl))
-            {
-                yayinci["logo"] = new Dictionary<string, object> { { "@type", "ImageObject" }, { "url", SeoAdres.Mutlak(istek, kimlik.LogoUrl) } };
-            }
+            yayinci["logo"] = new Dictionary<string, object> { { "@type", "ImageObject" }, { "url", Logo(istek, kimlik) } };
             d["publisher"] = yayinci;
             if (blog.Kategori != null)
             {
