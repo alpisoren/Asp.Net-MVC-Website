@@ -1,0 +1,225 @@
+/* =====================================================================
+   Hazır site temaları — yönetim panelinden seçilir (Site Ayarları → Site Teması)
+   Sunucu seçili temayı <html data-site-tema="kod"> olarak yazar; açık/koyu mod
+   data-theme ile ayrıca seçilir. Varsayılan "murekkep" temasının değerleri tema.css ile
+   aynıdır; burada da durur ki panel önizlemesi (tema.css yüklenmeden) doğru görünsün.
+
+   Her tema tema.css'teki renk değişkenlerinin aynısını açık ve koyu mod için tanımlar.
+   Ölçülen kontrastlar (WCAG): metin, ikincil metin ve düğme yazısı ≥ 4.5:1;
+   form sınırı ve odak halkası ≥ 3:1. Kod listesi Helper/SiteTemalari.cs ile aynı olmalı.
+
+   Seçici sırası önemlidir: bu dosya tema.css'ten SONRA yüklenir.
+   [data-site-tema] açık mod değerlerini, [data-site-tema][data-theme="dark"] koyu modu tanımlar.
+   Panel önizlemesi aynı seçicileri tek bir kutuya uygular.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------- Mürekkep ve fosfor (varsayılan; tema.css ile aynı) */
+[data-site-tema="murekkep"] {
+    --paper: #F4F5F7;
+    --surface: #FFFFFF;
+    --surface-2: #ECEEF2;
+    --ink: #171A3A;
+    --text: #2A2E4A;
+    --muted: #575D73;
+    --line: #DCDFE6;
+    --line-strong: #858BA1;
+    --signal: #FFD43B;
+    --on-signal: #171A3A;
+    --btn: #171A3A;
+    --on-btn: #FFFFFF;
+    --btn-hover: #2A2F5E;
+    --focus: #171A3A;
+    --band: #171A3A;
+    --band-text: #D3D6E6;
+    --band-muted: #A2A7C2;
+    --band-line: #2E3360;
+}
+[data-site-tema="murekkep"][data-theme="dark"] {
+    --paper: #10132B;
+    --surface: #171B38;
+    --surface-2: #151935;
+    --ink: #F3F4FA;
+    --text: #D9DCEA;
+    --muted: #A3A8C3;
+    --line: #2B3060;
+    --line-strong: #646CAA;
+    --signal: #FFD43B;
+    --on-signal: #171A3A;
+    --btn: #FFD43B;
+    --on-btn: #171A3A;
+    --btn-hover: #FFE173;
+    --focus: #FFD43B;
+    --band: #0A0C1F;
+    --band-text: #D3D6E6;
+    --band-muted: #A2A7C2;
+    --band-line: #23284F;
+}
+
+/* ---------------------------------------------------------------- Grafit ve turuncu */
+[data-site-tema="grafit"] {
+    --paper: #F3F4F4;
+    --surface: #FFFFFF;
+    --surface-2: #E9EBEB;
+    --ink: #1C1F22;
+    --text: #2D3135;
+    --muted: #5A6066;
+    --line: #DADDDE;
+    --line-strong: #868C91;
+    --signal: #FF7A1A;
+    --on-signal: #1C1F22;
+    --btn: #1C1F22;
+    --on-btn: #FFFFFF;
+    --btn-hover: #33383D;
+    --focus: #1C1F22;
+    --band: #1C1F22;
+    --band-text: #D5D8DA;
+    --band-muted: #A4AAAF;
+    --band-line: #34393E;
+}
+[data-site-tema="grafit"][data-theme="dark"] {
+    --paper: #131516;
+    --surface: #1B1E20;
+    --surface-2: #181A1C;
+    --ink: #F2F3F3;
+    --text: #D6D9DB;
+    --muted: #A2A8AD;
+    --line: #2C3134;
+    --line-strong: #6A7277;
+    --signal: #FF8A33;
+    --on-signal: #1C1F22;
+    --btn: #FF8A33;
+    --on-btn: #1C1F22;
+    --btn-hover: #FFA15C;
+    --focus: #FF8A33;
+    --band: #0C0D0E;
+    --band-text: #D5D8DA;
+    --band-muted: #A4AAAF;
+    --band-line: #26292C;
+}
+
+/* ---------------------------------------------------------------- Çam ve nane */
+[data-site-tema="cam"] {
+    --paper: #F2F5F3;
+    --surface: #FFFFFF;
+    --surface-2: #E6ECE8;
+    --ink: #0F2E26;
+    --text: #23403A;
+    --muted: #4F6660;
+    --line: #D5DFDA;
+    --line-strong: #788C85;
+    --signal: #6EE7B7;
+    --on-signal: #0F2E26;
+    --btn: #0F2E26;
+    --on-btn: #FFFFFF;
+    --btn-hover: #1C4A3E;
+    --focus: #0F2E26;
+    --band: #0F2E26;
+    --band-text: #CFE3DB;
+    --band-muted: #9DBDB1;
+    --band-line: #24473D;
+}
+[data-site-tema="cam"][data-theme="dark"] {
+    --paper: #0C1A17;
+    --surface: #12241F;
+    --surface-2: #10201C;
+    --ink: #EEF5F2;
+    --text: #D0E0DA;
+    --muted: #9DB5AD;
+    --line: #21392F;
+    --line-strong: #5E8276;
+    --signal: #6EE7B7;
+    --on-signal: #0F2E26;
+    --btn: #6EE7B7;
+    --on-btn: #0F2E26;
+    --btn-hover: #95EFCB;
+    --focus: #6EE7B7;
+    --band: #07110F;
+    --band-text: #CFE3DB;
+    --band-muted: #9DBDB1;
+    --band-line: #1A2E28;
+}
+
+/* ---------------------------------------------------------------- Petrol ve mercan */
+[data-site-tema="petrol"] {
+    --paper: #F2F5F6;
+    --surface: #FFFFFF;
+    --surface-2: #E5ECEF;
+    --ink: #0B3B4F;
+    --text: #213F4C;
+    --muted: #4E6671;
+    --line: #D3DEE3;
+    --line-strong: #758C96;
+    --signal: #FF8F70;
+    --on-signal: #0B3B4F;
+    --btn: #0B3B4F;
+    --on-btn: #FFFFFF;
+    --btn-hover: #145069;
+    --focus: #0B3B4F;
+    --band: #0B3B4F;
+    --band-text: #CFE2EA;
+    --band-muted: #9EBDCA;
+    --band-line: #1E5166;
+}
+[data-site-tema="petrol"][data-theme="dark"] {
+    --paper: #0A1A21;
+    --surface: #10252F;
+    --surface-2: #0E212A;
+    --ink: #EEF5F8;
+    --text: #D0E1E8;
+    --muted: #9DB7C2;
+    --line: #1E3A47;
+    --line-strong: #5D8394;
+    --signal: #FF9C80;
+    --on-signal: #0B3B4F;
+    --btn: #FF9C80;
+    --on-btn: #0B2A38;
+    --btn-hover: #FFB7A3;
+    --focus: #FF9C80;
+    --band: #061218;
+    --band-text: #CFE2EA;
+    --band-muted: #9EBDCA;
+    --band-line: #18303B;
+}
+
+/* ---------------------------------------------------------------- Bordo ve kum */
+[data-site-tema="bordo"] {
+    --paper: #F6F4F3;
+    --surface: #FFFFFF;
+    --surface-2: #EEE9E8;
+    --ink: #3B0D1C;
+    --text: #432A31;
+    --muted: #6A5459;
+    --line: #E2DADB;
+    --line-strong: #998A8D;
+    --signal: #F4C27A;
+    --on-signal: #3B0D1C;
+    --btn: #3B0D1C;
+    --on-btn: #FFFFFF;
+    --btn-hover: #5A1A2E;
+    --focus: #3B0D1C;
+    --band: #3B0D1C;
+    --band-text: #EBD9DD;
+    --band-muted: #C7A9B0;
+    --band-line: #56243A;
+}
+[data-site-tema="bordo"][data-theme="dark"] {
+    --paper: #1A0D11;
+    --surface: #241318;
+    --surface-2: #201115;
+    --ink: #F8F1F2;
+    --text: #E6D7DA;
+    --muted: #BFA6AC;
+    --line: #3A2128;
+    --line-strong: #84606A;
+    --signal: #F4C27A;
+    --on-signal: #3B0D1C;
+    --btn: #F4C27A;
+    --on-btn: #3B0D1C;
+    --btn-hover: #F8D49E;
+    --focus: #F4C27A;
+    --band: #10070A;
+    --band-text: #EBD9DD;
+    --band-muted: #C7A9B0;
+    --band-line: #2E161D;
+}

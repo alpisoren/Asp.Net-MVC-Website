@@ -29,6 +29,7 @@
         { "hizmet", new[] { "Hizmetler", "/Hizmet/Index" } },
         { "slider", new[] { "Slider", "/Slider/Index" } },
         { "kimlik", new[] { "Site Kimliği", "/Kimlik/Index" } },
+        { "tema", new[] { "Site Teması", "/Tema/Index" } },
         { "hakkimizda", new[] { "Hakkımızda", "/Hakkimizda/Index" } },
         { "iletisim", new[] { "İletişim Bilgileri", "/Iletisim/Index" } },
         { "adminler", new[] { "Yöneticiler", "/Admin/Adminler" } }
@@ -54,6 +55,7 @@
     <link href="~/Content/AdminLayout/vendor/datatables-1.13.11/jquery.dataTables.min.css" rel="stylesheet" />
     <link href="~/Content/AdminLayout/vendor/jodit-4.18.6/jodit.min.css" rel="stylesheet" />
     <link href="~/Content/AdminLayout/css/panel.css" asp-append-version="true" rel="stylesheet" />
+    @RenderSection("Stiller", required: false)
     <!-- Açık/koyu tema: sayfa çizilmeden uygulanır (defer YOK) -->
     <script src="~/Content/tema-gecis.js" asp-append-version="true"></script>
 
@@ -85,6 +87,7 @@
             {
                 <li class="kp-nav-group" role="presentation">Site Ayarları</li>
                 <li><a class="@aktifSinif("kimlik")" aria-current="@aktifAria("kimlik")" href="/Kimlik/Index"><i class="fa fa-id-card-o" aria-hidden="true"></i> Site Kimliği</a></li>
+                <li><a class="@aktifSinif("tema")" aria-current="@aktifAria("tema")" href="/Tema/Index"><i class="fa fa-paint-brush" aria-hidden="true"></i> Site Teması</a></li>
                 <li><a class="@aktifSinif("hakkimizda")" aria-current="@aktifAria("hakkimizda")" href="/Hakkimizda/Index"><i class="fa fa-info-circle" aria-hidden="true"></i> Hakkımızda</a></li>
                 <li><a class="@aktifSinif("slider")" aria-current="@aktifAria("slider")" href="/Slider/Index"><i class="fa fa-picture-o" aria-hidden="true"></i> Slider</a></li>
                 <li><a class="@aktifSinif("iletisim")" aria-current="@aktifAria("iletisim")" href="/Iletisim/Index"><i class="fa fa-address-book-o" aria-hidden="true"></i> İletişim Bilgileri</a></li>
