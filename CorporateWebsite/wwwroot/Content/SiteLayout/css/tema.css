@@ -4,6 +4,8 @@
    Bootstrap 5 ızgarası ve yardımcı sınıfları üzerine tek başına yüklenir (şablon CSS'i yok).
    Bütün renkler anlamsal token'lardan gelir; koyu mod yalnızca token değerlerini değiştirir.
    Tema seçimi: <html data-theme="light|dark"> (Content/tema-gecis.js)
+   Bu dosyadaki renkler varsayılan "Mürekkep ve fosfor" temasıdır; panelden seçilen diğer
+   hazır temalar site-temalari.css'te aynı değişkenleri yeniden tanımlar.
    Kontrast hedefi: metin/zemin en az 4.5:1 (iki temada da ölçüldü, değerler yanlarında).
    ===================================================================== */
 
@@ -596,9 +598,9 @@ a.kw-badge:hover { background: var(--signal); color: var(--on-signal); }
 .kw-cta h2 { color: var(--on-signal); font-size: min(var(--step-4), 9.5vw); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 var(--space-3); max-width: 16ch; text-wrap: balance; }
 .kw-cta p { margin: 0; font-size: var(--step-1); line-height: 1.45; max-width: 38ch; }
 .kw-cta .kw-btn-light { background: var(--on-signal); color: #FFFFFF; }
-.kw-cta .kw-btn-light:hover { background: #2A2F5E; color: #FFFFFF; }
+.kw-cta .kw-btn-light:hover { background: color-mix(in srgb, var(--on-signal) 82%, #FFFFFF); color: #FFFFFF; }
 .kw-cta .kw-btn-ghost-light { color: var(--on-signal); border-color: var(--on-signal); }
-.kw-cta .kw-btn-ghost-light:hover { background: rgba(23, 26, 58, .08); color: var(--on-signal); border-color: var(--on-signal); }
+.kw-cta .kw-btn-ghost-light:hover { background: color-mix(in srgb, var(--on-signal) 8%, transparent); color: var(--on-signal); border-color: var(--on-signal); }
 .kw-cta :focus-visible { outline-color: var(--on-signal); }
 
 /* ---------------------------------------------------------------- Alt bilgi (mürekkep bandı) */

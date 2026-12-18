@@ -42,6 +42,15 @@ Koyu temada birincil düğme sarı olur (`--btn`). Bütün metin/zemin çiftleri
 
 **Yasak:** sarı üzerine beyaz yazı, açık zeminde sarı metin, mor/pembe gradyan, gradyan dolgu.
 
+### Hazır temalar (panelden seçilir)
+
+Panelde **Site Ayarları → Site Teması** sayfasından beş hazır tema seçilebilir: Mürekkep ve fosfor (varsayılan), Grafit ve turuncu, Çam ve nane, Petrol ve mercan, Bordo ve kum. Seçim `Kimlik.SiteTemasi` sütununda durur; site bunu `<html data-site-tema="kod">` olarak yazar.
+
+- Renkler `wwwroot/Content/SiteLayout/css/site-temalari.css` dosyasında. Her tema `tema.css`'teki renk değişkenlerinin hepsini açık ve koyu mod için yeniden tanımlar; yeni bir renk değişkeni eklerseniz her temaya da ekleyin.
+- Tema listesi `Helper/SiteTemalari.cs` dosyasında. Yeni tema eklerken iki dosyayı birlikte güncelleyin; `SiteTemalariTests` ikisinin uyuşmasını denetler.
+- Yeni temada şu kontrastları ölçün: metin, ikincil metin ve düğme yazısı en az 4.5:1; form sınırı ve odak halkası en az 3:1.
+- Bileşenlerde sabit renk yazmayın, değişken kullanın; yoksa o bileşen temayla değişmez.
+
 ## Yazı
 
 - **Bricolage Grotesque 700:** bütün başlıklar. Büyük boyda sıkı aralık (−0.02 / −0.035em).

@@ -27,7 +27,9 @@
 
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute("content", tema === "dark" ? "#10132B" : "#F4F5F7");
+            // Tarayıcı çubuğu sayfa zemininin rengini alır (sitede seçili hazır temaya göre değişir).
+            var zemin = window.getComputedStyle(kok).getPropertyValue("--paper").trim();
+            meta.setAttribute("content", zemin || (tema === "dark" ? "#10132B" : "#F4F5F7"));
         }
 
         // Düğmelerin durumunu ve erişilebilir adını güncelle
