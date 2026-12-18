@@ -120,7 +120,7 @@ else
                                 <i class="bi bi-code-slash"></i>
                             }
                         </span>
-                        <h3>@h.Baslik</h3>
+                        <h3><a href="@SeoHelper.HizmetUrl(h.Baslik, h.HizmetId)">@h.Baslik</a></h3>
                         <p class="kw-service-text">@MetinHelper.Ozet(h.Aciklama, 180)</p>
                     </li>
                 }

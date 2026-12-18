@@ -13,6 +13,12 @@ namespace CorporateWebsite.Helper
             return "/BlogPost/" + Slug(baslik, "yazi") + "-" + id;
         }
 
+        /// <summary>Hizmet detay sayfasının kalıcı adresi: /Hizmetlerimiz/{slug}-{id}</summary>
+        public static string HizmetUrl(string baslik, int id)
+        {
+            return "/Hizmetlerimiz/" + Slug(baslik, "hizmet") + "-" + id;
+        }
+
         /// <summary>Kategori sayfasının kalıcı adresi: /BlogPost/{slug}/{id}</summary>
         public static string KategoriUrl(string kategoriAd, int id)
         {

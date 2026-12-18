@@ -144,17 +144,31 @@ namespace CorporateWebsite.Helper
             var d = Yeni("ItemList");
             Ekle(d, "name", "Hizmetlerimiz");
             d["url"] = SeoAdres.Mutlak(istek, "/Hizmetlerimiz");
-            d["itemListElement"] = hizmetler.Select((h, i) =>
+            d["itemListElement"] = hizmetler.Select((h, i) => new Dictionary<string, object>
             {
-                var hizmet = new Dictionary<string, object> { { "@type", "Service" }, { "name", h.Baslik } };
-                Ekle(hizmet, "description", MetinHelper.Ozet(h.Aciklama, 300));
-                if (!string.IsNullOrEmpty(h.ResimUrl))
-                {
-                    hizmet["image"] = SeoAdres.Mutlak(istek, h.ResimUrl);
-                }
-                hizmet["provider"] = new Dictionary<string, object> { { "@id", kok + "/#kurum" } };
-                return new Dictionary<string, object> { { "@type", "ListItem" }, { "position", i + 1 }, { "item", hizmet } };
+                { "@type", "ListItem" }, { "position", i + 1 }, { "item", HizmetOgesi(istek, kok, h, new Dictionary<string, object> { { "@type", "Service" } }) }
             }).ToList();
+            return d;
+        }
+
+        /// <summary>Tek hizmetin detay sayfası: sağlayıcısı kurum olan Service.</summary>
+        public static Dictionary<string, object> Hizmet(HttpRequest istek, Hizmet hizmet)
+        {
+            return HizmetOgesi(istek, SeoAdres.Kok(istek), hizmet, Yeni("Service"));
+        }
+
+        private static Dictionary<string, object> HizmetOgesi(HttpRequest istek, string kok, Hizmet h, Dictionary<string, object> d)
+        {
+            var adres = SeoAdres.Mutlak(istek, SeoHelper.HizmetUrl(h.Baslik, h.HizmetId));
+            d["@id"] = adres + "#hizmet";
+            Ekle(d, "name", h.Baslik);
+            d["url"] = adres;
+            Ekle(d, "description", MetinHelper.Ozet(h.Aciklama, 300));
+            if (!string.IsNullOrEmpty(h.ResimUrl))
+            {
+                d["image"] = SeoAdres.Mutlak(istek, h.ResimUrl);
+            }
+            d["provider"] = new Dictionary<string, object> { { "@id", kok + "/#kurum" } };
             return d;
         }
 

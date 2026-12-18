@@ -141,6 +141,31 @@ namespace CorporateWebsite.Controllers
             return View(hizmetler);
         }
 
+        [Route("Hizmetlerimiz/{baslik}-{id:int}")]
+        public ActionResult HizmetDetay(int id)
+        {
+            var hizmet = db.Hizmet.AsNoTracking().FirstOrDefault(x => x.HizmetId == id);
+            if (hizmet == null)
+            {
+                return SayfaBulunamadi();
+            }
+
+            // Başlık değişse ya da slug elle yazılsa bile tek kalıcı adres kullanılır (301).
+            var dogruUrl = SeoHelper.HizmetUrl(hizmet.Baslik, hizmet.HizmetId);
+            if (!string.Equals(Request.Path.Value, dogruUrl, StringComparison.Ordinal))
+            {
+                return RedirectPermanent(dogruUrl);
+            }
+
+            FooterLoader();
+            ViewBag.DigerHizmetler = db.Hizmet.AsNoTracking().Where(x => x.HizmetId != id)
+                .OrderByDescending(x => x.HizmetId).ToList();
+            var seo = SeoAyarla(dogruUrl, hizmet.Aciklama);
+            seo.Resim = string.IsNullOrEmpty(hizmet.ResimUrl) ? null : hizmet.ResimUrl;
+            seo.YapisalVeri.Add(Sema.Hizmet(Request, hizmet));
+            return View(hizmet);
+        }
+
         [Route("Iletisim")]
         public ActionResult Iletisim()
         {
@@ -421,6 +446,11 @@ namespace CorporateWebsite.Controllers
             XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
             var adresler = new List<string> { "/", "/Hakkimizda", "/Hizmetlerimiz", "/Iletisim", "/BlogPost", "/cerez-politikasi" };
 
+            adresler.AddRange(db.Hizmet.AsNoTracking()
+                .OrderByDescending(x => x.HizmetId)
+                .Select(x => new { x.HizmetId, x.Baslik }).ToList()
+                .Select(x => SeoHelper.HizmetUrl(x.Baslik, x.HizmetId)));
+
             adresler.AddRange(db.Kategori.AsNoTracking()
                 .Select(x => new { x.KategoriId, x.KategoriAd }).ToList()
                 .Select(x => SeoHelper.KategoriUrl(x.KategoriAd, x.KategoriId)));
@@ -477,14 +507,25 @@ namespace CorporateWebsite.Controllers
 
             m.Append("## Sayfalar\n\n");
             m.Append("- [Hakkımızda](").Append(MutlakUrl("/Hakkimizda")).Append(")\n");
-            m.Append("- [Hizmetlerimiz](").Append(MutlakUrl("/Hizmetlerimiz")).Append(")");
-            var hizmetler = db.Hizmet.AsNoTracking().OrderByDescending(x => x.HizmetId).Select(x => x.Baslik).ToList();
+            m.Append("- [Hizmetlerimiz](").Append(MutlakUrl("/Hizmetlerimiz")).Append(")\n");
+            m.Append("- [İletişim](").Append(MutlakUrl("/Iletisim")).Append(")\n");
+            m.Append("- [Blog](").Append(MutlakUrl("/BlogPost")).Append(")\n");
+
+            var hizmetler = db.Hizmet.AsNoTracking().OrderByDescending(x => x.HizmetId).ToList();
             if (hizmetler.Count > 0)
             {
-                m.Append(": ").Append(string.Join(", ", hizmetler));
+                m.Append("\n## Hizmetler\n\n");
+                foreach (var h in hizmetler)
+                {
+                    m.Append("- [").Append(h.Baslik).Append("](").Append(MutlakUrl(SeoHelper.HizmetUrl(h.Baslik, h.HizmetId))).Append(")");
+                    var ozet = MetinHelper.Ozet(h.Aciklama, 160);
+                    if (!string.IsNullOrWhiteSpace(ozet))
+                    {
+                        m.Append(": ").Append(ozet);
+                    }
+                    m.Append("\n");
+                }
             }
-            m.Append("\n- [İletişim](").Append(MutlakUrl("/Iletisim")).Append(")\n");
-            m.Append("- [Blog](").Append(MutlakUrl("/BlogPost")).Append(")\n");
 
             var yazilar = blogServisi.Yayindakiler().Take(RssYaziSayisi).ToList();
             if (yazilar.Count > 0)

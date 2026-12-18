@@ -110,13 +110,13 @@ namespace CorporateWebsite.Tests
         {
             var d = Sema.Hizmetler(Istek(), new[]
             {
-                new CorporateWebsite.Models.Model.Hizmet { Baslik = "Web uygulamaları", Aciklama = "<p>Tarayıcıda çalışan yazılımlar</p>", ResimUrl = "/Uploads/Hizmet/a.jpg" },
+                new CorporateWebsite.Models.Model.Hizmet { HizmetId = 4, Baslik = "Web uygulamaları", Aciklama = "<p>Tarayıcıda çalışan yazılımlar</p>", ResimUrl = "/Uploads/Hizmet/a.jpg" },
                 new CorporateWebsite.Models.Model.Hizmet { Baslik = "Bakım" }
             });
             var json = Metin(JsonLd.Yaz(d));
 
             StringAssert.Contains(json, "\"@type\":\"ItemList\"");
-            StringAssert.Contains(json, "\"@type\":\"Service\",\"name\":\"Web uygulamaları\",\"description\":\"Tarayıcıda çalışan yazılımlar\"");
+            StringAssert.Contains(json, "\"name\":\"Web uygulamaları\",\"url\":\"https://ornek.com.tr/Hizmetlerimiz/web-uygulamalari-4\",\"description\":\"Tarayıcıda çalışan yazılımlar\"");
             StringAssert.Contains(json, "\"image\":\"https://ornek.com.tr/Uploads/Hizmet/a.jpg\"");
             StringAssert.Contains(json, "\"provider\":{\"@id\":\"https://ornek.com.tr/#kurum\"}");
             StringAssert.Contains(json, "\"position\":2");
@@ -132,6 +132,17 @@ namespace CorporateWebsite.Tests
             StringAssert.Contains(json, "\"url\":\"https://ornek.com.tr/Iletisim\"");
             StringAssert.Contains(json, "\"isPartOf\":{\"@id\":\"https://ornek.com.tr/#site\"}");
             Assert.IsFalse(json.Contains("description"), "boş açıklama yazılmaz");
+        }
+
+        [TestMethod]
+        public void Sema_hizmet_detayi_kendi_adresiyle_baglamli_Service_yazar()
+        {
+            var json = Metin(JsonLd.Yaz(Sema.Hizmet(Istek(), new CorporateWebsite.Models.Model.Hizmet { HizmetId = 9, Baslik = "Bakım ve destek" })));
+
+            StringAssert.Contains(json, "\"@context\":\"https://schema.org\",\"@type\":\"Service\"");
+            StringAssert.Contains(json, "\"@id\":\"https://ornek.com.tr/Hizmetlerimiz/bakim-ve-destek-9#hizmet\"");
+            StringAssert.Contains(json, "\"provider\":{\"@id\":\"https://ornek.com.tr/#kurum\"}");
+            Assert.IsFalse(json.Contains("description") || json.Contains("image"), "boş alanlar yazılmaz");
         }
 }
 }
