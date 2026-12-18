@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using CorporateWebsite.Helper;
 using CorporateWebsite.Models.Model;
 using CorporateWebsite.Services;
@@ -111,7 +112,7 @@ namespace CorporateWebsite.Tests
                 }
                 finally
                 {
-                    db.Database.ExecuteSqlCommand("UPDATE Kimlik SET SiteTemasi = @p0 WHERE Kimlikd = @p1", (object)onceki ?? DBNull.Value, kimlik.KimlikId);
+                    db.Database.ExecuteSql($"UPDATE \"Kimlik\" SET \"SiteTemasi\" = {onceki} WHERE \"KimlikId\" = {kimlik.KimlikId}");
                 }
             }
         }

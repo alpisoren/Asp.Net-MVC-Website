@@ -5,7 +5,7 @@ using CorporateWebsite.Models.Model;
 using CorporateWebsite.Models.ViewModel;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
 namespace CorporateWebsite.Services
@@ -41,7 +41,7 @@ namespace CorporateWebsite.Services
                 .OrderByDescending(x => x.YayinTarihi).ThenByDescending(x => x.BlogId);
         }
 
-        /// <summary>Başlık, içerik ve etiketlerde arar (büyük/küçük harf duyarsız; SQL Server harmanlamasına göre).</summary>
+        /// <summary>Başlık, içerik ve etiketlerde arar (büyük/küçük harf duyarsız: PostgreSQL ILIKE).</summary>
         public IQueryable<Blog> Ara(string sorgu)
         {
             sorgu = (sorgu ?? "").Trim();
@@ -49,7 +49,10 @@ namespace CorporateWebsite.Services
             {
                 return Yayindakiler();
             }
-            return Yayindakiler().Where(x => x.Baslik.Contains(sorgu) || x.Icerik.Contains(sorgu) || x.Etiketler.Contains(sorgu));
+            // LIKE özel karakterleri (%, _ ve kaçış karakteri) aranan metnin parçası sayılır.
+            var desen = "%" + sorgu.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            return Yayindakiler().Where(x => EF.Functions.ILike(x.Baslik, desen) || EF.Functions.ILike(x.Icerik, desen)
+                || EF.Functions.ILike(x.Etiketler, desen));
         }
 
         /// <summary>Etiketi tam olarak taşıyan yazılar ("seo", "seo araçları"nı eşlemez).</summary>

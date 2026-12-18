@@ -1,4 +1,4 @@
-# Kurumsal Web — .NET 10 (Linux). docker-compose.yml ile birlikte kullanılır.
+# Kurumsal Web — .NET 10 (Linux). Hem docker-compose.yml (kendi sunucunuz) hem Vercel (Container runtime) bu imajı kullanır.
 # Derleme: docker build -t kurumsal-web .
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS derleme
@@ -20,14 +20,17 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS calisma
 WORKDIR /uygulama
 
 # Türkçe tarih/sayı biçimleri için ICU (resmî imajda var); saat dilimi İstanbul.
+# PORT: uygulama bu porta bağlanır (Program.cs). Vercel'de proje ortam değişkeni PORT=8080 olmalı:
+# imaj root olmayan "app" kullanıcısıyla çalışır ve 1024 altındaki portları (Vercel varsayılanı 80) açamaz.
 ENV TZ=Europe/Istanbul \
+    PORT=8080 \
     ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 COPY --from=derleme /yayin .
 
-# Kalıcı veriler (docker-compose'da volume): yüklenen resimler, günlükler ve oturum şifreleme anahtarları.
+# docker-compose'da volume: yüklenen resimler (Vercel'de Blob'a gider) ve günlükler. Oturum anahtarları veritabanında.
 RUN mkdir -p /uygulama/wwwroot/Uploads /uygulama/App_Data \
     && chown -R app:app /uygulama/wwwroot/Uploads /uygulama/App_Data
 USER app

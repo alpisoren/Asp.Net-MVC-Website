@@ -1,50 +1,44 @@
-﻿using CorporateWebsite.Models.DataContext;
-using Microsoft.Data.SqlClient;
+﻿using CorporateWebsite.Helper;
+using CorporateWebsite.Models.DataContext;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Npgsql;
 using System;
-using System.Data.Entity;
-using System.Data.Entity.Migrations;
-using System.IO;
 
 namespace CorporateWebsite.Tests
 {
     /// <summary>
-    /// Veritabanı testleri için geçici LocalDB veritabanı (KurumsalBirimTest).
-    /// İlk kullanımda %TEMP%\KurumsalBirimTest altında sıfırdan oluşturulur ve TÜM migration'lar uygulanır;
-    /// test çalıştırması bitince silinir. <see cref="SunucuDegiskeni"/> tanımlıysa LocalDB yerine o sunucu kullanılır. Geliştiricinin KurumsalDB veritabanına dokunulmaz.
+    /// Veritabanı testleri için geçici PostgreSQL veritabanı (kurumsal_birim_test).
+    /// İlk kullanımda sıfırdan oluşturulur ve TÜM migration'lar uygulanır; test çalıştırması bitince silinir.
+    /// Sunucu <see cref="SunucuDegiskeni"/> ortam değişkeninden okunur (veritabanı oluşturma yetkili bir bağlantı;
+    /// içindeki veritabanı adı yok sayılır). Geliştiricinin kendi veritabanına dokunulmaz.
     /// </summary>
     [TestClass]
     public class VeritabaniTestOrtami
     {
-        public const string VeritabaniAdi = "KurumsalBirimTest";
+        public const string VeritabaniAdi = "kurumsal_birim_test";
         private static readonly object kilit = new object();
         private static bool hazir;
 
-        private static string Klasor
-        {
-            get { return Path.Combine(Path.GetTempPath(), VeritabaniAdi); }
-        }
-
-        /// <summary>
-        /// LocalDB olmayan ortamlar (ör. Linux'ta CI) için sunucu bağlantı dizesi. Tanımlıysa veritabanı adı
-        /// buna eklenir ve LocalDB yerine bu sunucu kullanılır; tanımlı değilse LocalDB ile çalışılır.
-        /// </summary>
+        /// <summary>PostgreSQL sunucu bağlantı dizesi (ör. "Host=localhost;Username=postgres;Password=...").</summary>
         public const string SunucuDegiskeni = "KURUMSAL_TEST_SUNUCU";
 
-        public static string BaglantiMetni
+        private static string Sunucu
         {
             get
             {
                 var sunucu = Environment.GetEnvironmentVariable(SunucuDegiskeni);
-                if (!string.IsNullOrWhiteSpace(sunucu))
+                if (string.IsNullOrWhiteSpace(sunucu))
                 {
-                    return new SqlConnectionStringBuilder(sunucu) { InitialCatalog = VeritabaniAdi }.ConnectionString;
+                    Assert.Inconclusive(SunucuDegiskeni + " tanımlı değil: veritabanı testleri için bir PostgreSQL sunucusu verin "
+                                        + "(ör. Host=localhost;Port=5432;Username=postgres;Password=...).");
                 }
-
-                return "Server=(localdb)\\MSSQLLocalDB;Database=" + VeritabaniAdi
-                       + ";AttachDbFilename=" + Path.Combine(Klasor, VeritabaniAdi + ".mdf")
-                       + ";Integrated Security=True;Connect Timeout=60;TrustServerCertificate=True";
+                return PostgresBaglantisi.Npgsql(sunucu);
             }
+        }
+
+        public static string BaglantiMetni
+        {
+            get { return new NpgsqlConnectionStringBuilder(Sunucu) { Database = VeritabaniAdi }.ConnectionString; }
         }
 
         public static void Hazirla()
@@ -56,15 +50,12 @@ namespace CorporateWebsite.Tests
                     return;
                 }
 
-                Directory.CreateDirectory(Klasor);
                 Sil();
+                Calistir("CREATE DATABASE " + VeritabaniAdi + " ENCODING 'UTF8' TEMPLATE template0");
                 KurumsalDBContext.BaglantiMetni = BaglantiMetni;
 
-                // Boş veritabanına bütün migration'lar uygulanır (Baslangic dahil).
-                new DbMigrator(new Migrations.Configuration()).Update();
-
-                // Testlerde EF yeniden başlatıcı çalıştırmasın; şema migration'larla hazır.
-                Database.SetInitializer<KurumsalDBContext>(null);
+                // Boş veritabanına bütün migration'lar uygulanır (uygulamanın veritabani-guncelle komutuyla aynı yol).
+                VeritabaniKomutu.Guncelle(BaglantiMetni);
                 hazir = true;
             }
         }
@@ -82,30 +73,25 @@ namespace CorporateWebsite.Tests
             {
                 return;
             }
-            SqlConnection.ClearAllPools();
+            NpgsqlConnection.ClearAllPools();
             Sil();
         }
 
         private static void Sil()
         {
-            var master = new SqlConnectionStringBuilder(BaglantiMetni) { InitialCatalog = "master", AttachDBFilename = "" };
-            using (var b = new SqlConnection(master.ConnectionString))
+            Calistir("DROP DATABASE IF EXISTS " + VeritabaniAdi + " WITH (FORCE)");
+        }
+
+        /// <summary>Sunucunun "postgres" bakım veritabanında komut çalıştırır.</summary>
+        private static void Calistir(string sql)
+        {
+            var bakim = new NpgsqlConnectionStringBuilder(Sunucu) { Database = "postgres", Pooling = false };
+            using (var b = new NpgsqlConnection(bakim.ConnectionString))
             {
                 b.Open();
-                using (var k = b.CreateCommand())
+                using (var k = new NpgsqlCommand(sql, b))
                 {
-                    k.CommandText =
-                        "IF DB_ID(N'" + VeritabaniAdi + "') IS NOT NULL BEGIN " +
-                        "ALTER DATABASE [" + VeritabaniAdi + "] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; " +
-                        "DROP DATABASE [" + VeritabaniAdi + "]; END";
                     k.ExecuteNonQuery();
-                }
-            }
-            if (Directory.Exists(Klasor))
-            {
-                foreach (var dosya in Directory.GetFiles(Klasor, VeritabaniAdi + "*"))
-                {
-                    File.Delete(dosya);
                 }
             }
         }

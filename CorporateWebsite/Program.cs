@@ -4,6 +4,7 @@ using CorporateWebsite.Models.DataContext;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -13,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Data.Entity;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Encodings.Web;
@@ -25,15 +25,31 @@ var ortam = builder.Environment;
 // "Server: Kestrel" yanıt başlığı gönderilmez (sunucu yazılımı dışarıya söylenmez).
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
+// Vercel (Container runtime) trafiği PORT ortam değişkenindeki porta yönlendirir (varsayılan 80).
+// .NET imajları ASPNETCORE_HTTP_PORTS=8080 ile gelir; PORT verilmişse ona bağlanılır.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:" + port.Trim());
+}
+
 // ---------------------------------------------------------------- Ayarlar
 Ayarlar.Site = builder.Configuration.GetSection("Site").Get<SiteAyarlari>() ?? new SiteAyarlari();
 Ayarlar.Smtp = builder.Configuration.GetSection("Smtp").Get<SmtpAyarlari>() ?? new SmtpAyarlari();
-KurumsalDBContext.BaglantiMetni = builder.Configuration.GetConnectionString("KurumsalDB");
+// Vercel'de HTTPS'i Vercel'in vekil sunucusu karşılar, uygulamaya http gelir: X-Forwarded-Proto okunmazsa
+// UseHttpsRedirection sonsuz yönlendirme yapar. Vercel çalışma ortamında VERCEL=1 tanımlıdır.
+if (Environment.GetEnvironmentVariable("VERCEL") == "1")
+{
+    Ayarlar.Site.ArkadaVekil = true;
+}
+KurumsalDBContext.BaglantiMetni = PostgresBaglantisi.Oku(builder.Configuration);
 if (string.IsNullOrWhiteSpace(KurumsalDBContext.BaglantiMetni))
 {
-    throw new InvalidOperationException("Bağlantı dizesi yok: appsettings / ortam değişkeni ConnectionStrings__KurumsalDB.");
+    throw new InvalidOperationException("Bağlantı dizesi yok: ortam değişkeni DATABASE_URL (Neon) ya da ConnectionStrings__KurumsalDB.");
 }
 ResimHelper.KokKlasor = ortam.WebRootPath;
+// Vercel Blob anahtarı verilmişse yüklenen resimler Blob'a gider (sunucu diski kalıcı değil); yoksa wwwroot/Uploads.
+ResimHelper.Depo = ResimDeposu.Olustur(builder.Configuration["BLOB_READ_WRITE_TOKEN"], ortam.WebRootPath);
 
 // ---------------------------------------------------------------- Günlük (App_Data/Logs/hatalar-YYYY-AA-GG.log)
 var veriKlasoru = Path.Combine(ortam.ContentRootPath, "App_Data");
@@ -82,15 +98,12 @@ builder.Services.AddAntiforgery(o =>
     o.Cookie.SecurePolicy = ortam.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
 
-// Çerez/CSRF şifreleme anahtarları diskte: yeniden başlatmada ve container yeniden oluşturulduğunda oturumlar düşmez.
-// Birden fazla sunucuda bu klasör paylaşılmalı (eski <machineKey> ayarının karşılığı).
-var korumaAnahtarlari = builder.Services.AddDataProtection()
+// Çerez/CSRF şifreleme anahtarları veritabanında (DataProtectionKeys tablosu): Vercel'de disk kalıcı değil ve
+// aynı anda birden fazla kopya çalışabilir; hepsi aynı anahtarı kullanmalı, yoksa oturumlar ve formlar düşer.
+builder.Services.AddTransient(_ => new KurumsalDBContext());
+builder.Services.AddDataProtection()
     .SetApplicationName("KurumsalWeb")
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(veriKlasoru, "Keys")));
-if (OperatingSystem.IsWindows())
-{
-    korumaAnahtarlari.ProtectKeysWithDpapi(); // Windows'ta anahtarlar diskte şifreli; Linux'ta klasör izinleriyle korunur
-}
+    .PersistKeysToDbContext<KurumsalDBContext>();
 
 if (Ayarlar.Site.ArkadaVekil)
 {
@@ -110,17 +123,16 @@ var app = builder.Build();
 //   dotnet CorporateWebsite.dll veritabani-guncelle   (Docker: docker-compose.yml → "veritabani" servisi)
 if (args.Length > 0 && args[0] == VeritabaniKomutu.Ad)
 {
-    Environment.ExitCode = VeritabaniKomutu.Calistir(
+    Environment.ExitCode = VeritabaniKomutu.Calistir(PostgresBaglantisi.YonetimOku(builder.Configuration),
         builder.Configuration["Veritabani:UygulamaKullanicisi"], builder.Configuration["Veritabani:UygulamaSifresi"]);
     return;
 }
 
-// Açılışta bekleyen migration'lar (bağlantının DDL yetkisi gerekir). Uygulama en az yetkili kullanıcıyla
-// çalışıyorsa (Docker) kapatılır: migration'ları ayrı "veritabani-guncelle" adımı yapar.
-Database.SetInitializer<KurumsalDBContext>(null);
+// Açılışta bekleyen migration'lar (bağlantının tablo oluşturma yetkisi gerekir). Uygulama en az yetkili rolle
+// çalışıyorsa (Docker, Vercel) kapatılır: migration'ları ayrı "veritabani-guncelle" adımı yapar.
 if (builder.Configuration.GetValue("Veritabani:AcilistaGuncelle", true))
 {
-    VeritabaniniGuncelle(app.Logger);
+    VeritabaniniGuncelle(PostgresBaglantisi.YonetimOku(builder.Configuration), app.Logger);
 }
 
 // Komut satırı: ilk yöneticiyi oluşturur ve çıkar (web sunucusu başlamaz).
@@ -186,11 +198,11 @@ app.MapControllerRoute(
 app.Run();
 
 /// <summary>Açılışta veritabanını son migration'a getirir (bkz. VeritabaniKomutu.Guncelle).</summary>
-static void VeritabaniniGuncelle(ILogger logger)
+static void VeritabaniniGuncelle(string yonetimBaglantisi, ILogger logger)
 {
     try
     {
-        VeritabaniKomutu.Guncelle();
+        VeritabaniKomutu.Guncelle(yonetimBaglantisi);
     }
     catch (Exception ex)
     {
