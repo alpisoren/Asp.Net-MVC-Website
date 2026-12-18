@@ -58,23 +58,73 @@ namespace CorporateWebsite.Helper
             }
         }
 
-        /// <summary>Yalnızca tablo boşsa ekler; panelde düzenlenmiş kayıtlara dokunmaz.</summary>
+        // Başlangıç kayıtlarının içeriği: kopyaları tanımak için de kullanılır (bkz. KopyalariTemizle).
+        private const string VarsayilanBaslik = "Kurumsal";
+        private const string VarsayilanAnahtarKelimeler = "kurumsal, web sitesi";
+        private const string VarsayilanAciklama = "Kurumsal web sitesi. Başlık, açıklama ve logoyu yönetim panelindeki Site Kimliği sayfasından düzenleyin.";
+        private const string VarsayilanHakkimizda = "<p>Bu metni yönetim panelindeki Hakkımızda sayfasından düzenleyin.</p>";
+
+        /// <summary>Başlangıç kayıtları için PostgreSQL danışma kilidi (aynı anda açılan kopyalar sırayla girer).</summary>
+        private const long BaslangicKilidi = 7316001;
+
+        /// <summary>
+        /// Tablo boşsa varsayılan kaydı ekler; panelde düzenlenmiş kayıtlara dokunmaz.
+        /// Vercel aynı anda birden fazla kopya başlatabilir: kontrol ve ekleme bir danışma kilidi altında yapılır,
+        /// yoksa her kopya "kayıt yok" görüp kendi kaydını ekler. Önceden bu yüzden oluşmuş, hiç düzenlenmemiş
+        /// kopyalar da silinir.
+        /// </summary>
         public static void BaslangicKayitlariniEkle(KurumsalDBContext db)
         {
-            if (!db.Kimlik.Any())
+            db.Database.CreateExecutionStrategy().Execute(() =>
             {
-                db.Kimlik.Add(new Kimlik
+                using (var islem = db.Database.BeginTransaction())
                 {
-                    Title = "Kurumsal",
-                    Keywords = "kurumsal, web sitesi",
-                    Description = "Kurumsal web sitesi. Başlık, açıklama ve logoyu yönetim panelindeki Site Kimliği sayfasından düzenleyin.",
-                    Unvan = "Kurumsal",
-                    SiteTemasi = SiteTemalari.VarsayilanKod
-                });
-            }
-            if (!db.Hakkimizda.Any())
+                    db.Database.ExecuteSql($"SELECT pg_advisory_xact_lock({BaslangicKilidi})");
+                    if (!db.Kimlik.Any())
+                    {
+                        db.Kimlik.Add(new Kimlik
+                        {
+                            Title = VarsayilanBaslik,
+                            Keywords = VarsayilanAnahtarKelimeler,
+                            Description = VarsayilanAciklama,
+                            Unvan = VarsayilanBaslik,
+                            SiteTemasi = SiteTemalari.VarsayilanKod
+                        });
+                    }
+                    if (!db.Hakkimizda.Any())
+                    {
+                        db.Hakkimizda.Add(new Hakkimizda { Aciklama = VarsayilanHakkimizda });
+                    }
+                    db.SaveChanges();
+                    KopyalariTemizle(db);
+                    islem.Commit();
+                }
+            });
+        }
+
+        /// <summary>
+        /// Birden fazla kayıt varsa hiç düzenlenmemiş varsayılan kopyaları siler; düzenlenmiş kayıtlar kalır.
+        /// Hepsi varsayılansa en eski kayıt kalır. Seçili tema (panel en küçük kimlikli kayda yazar) kalan kayda taşınır.
+        /// </summary>
+        private static void KopyalariTemizle(KurumsalDBContext db)
+        {
+            var kimlikler = db.Kimlik.OrderBy(x => x.KimlikId).ToList();
+            if (kimlikler.Count > 1)
             {
-                db.Hakkimizda.Add(new Hakkimizda { Aciklama = "<p>Bu metni yönetim panelindeki Hakkımızda sayfasından düzenleyin.</p>" });
+                var tema = kimlikler[0].SiteTemasi;
+                var varsayilanlar = kimlikler.Where(k => k.Title == VarsayilanBaslik && k.Keywords == VarsayilanAnahtarKelimeler
+                    && k.Description == VarsayilanAciklama && k.Unvan == VarsayilanBaslik && string.IsNullOrEmpty(k.LogoUrl)).ToList();
+                var silinecek = varsayilanlar.Count == kimlikler.Count ? varsayilanlar.Skip(1).ToList() : varsayilanlar;
+                db.Kimlik.RemoveRange(silinecek);
+                var kalan = kimlikler.Except(silinecek).First();
+                kalan.SiteTemasi = tema;
+            }
+
+            var hakkimizdalar = db.Hakkimizda.OrderBy(x => x.HakkimizdaId).ToList();
+            if (hakkimizdalar.Count > 1)
+            {
+                var varsayilanlar = hakkimizdalar.Where(h => h.Aciklama == VarsayilanHakkimizda).ToList();
+                db.Hakkimizda.RemoveRange(varsayilanlar.Count == hakkimizdalar.Count ? varsayilanlar.Skip(1) : varsayilanlar);
             }
             db.SaveChanges();
         }

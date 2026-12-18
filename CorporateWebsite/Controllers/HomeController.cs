@@ -48,7 +48,7 @@ namespace CorporateWebsite.Controllers
 
             FooterLoader();
             ViewBag.Hizmetler = db.Hizmet.AsNoTracking().OrderByDescending(x => x.HizmetId).Take(6).ToList();
-            ViewBag.HakkimizdaOzet = MetinHelper.Ozet(db.Hakkimizda.AsNoTracking().Select(x => x.Aciklama).FirstOrDefault(), 320);
+            ViewBag.HakkimizdaOzet = MetinHelper.Ozet(db.Hakkimizda.AsNoTracking().OrderBy(x => x.HakkimizdaId).Select(x => x.Aciklama).FirstOrDefault(), 320);
             var slaytlar = db.Slider.AsNoTracking().OrderBy(x => x.SliderId).ToList();
 
             var kimlik = ViewBag.Kimlik as Models.Model.Kimlik;
@@ -98,8 +98,8 @@ namespace CorporateWebsite.Controllers
         /// <summary>Layout'un (başlık, meta, footer) ihtiyaç duyduğu verileri yükler.</summary>
         private void FooterLoader()
         {
-            ViewBag.Kimlik = db.Kimlik.AsNoTracking().FirstOrDefault();
-            ViewBag.Iletisim = db.Iletisim.AsNoTracking().FirstOrDefault();
+            ViewBag.Kimlik = db.Kimlik.AsNoTracking().OrderBy(x => x.KimlikId).FirstOrDefault();
+            ViewBag.Iletisim = db.Iletisim.AsNoTracking().OrderBy(x => x.IletisimId).FirstOrDefault();
             ViewBag.Blog = blogServisi.Yayindakiler()
                 .Take(SonYaziSayisi)
                 .ToList();
@@ -114,7 +114,7 @@ namespace CorporateWebsite.Controllers
                 return yonlendir;
             }
             FooterLoader();
-            var h = db.Hakkimizda.AsNoTracking().FirstOrDefault();
+            var h = db.Hakkimizda.AsNoTracking().OrderBy(x => x.HakkimizdaId).FirstOrDefault();
             var seo = SeoAyarla("/Hakkimizda", h?.Aciklama);
             seo.Resim = "/Content/SiteLayout/assets/img/why-us.jpg";
             seo.YapisalVeri.Add(Sema.Sayfa(Request, "AboutPage", "/Hakkimizda", "Hakkımızda", seo.Aciklama));
@@ -176,7 +176,7 @@ namespace CorporateWebsite.Controllers
             }
             FooterLoader();
             IletisimSeo();
-            return View(db.Iletisim.AsNoTracking().FirstOrDefault());
+            return View(db.Iletisim.AsNoTracking().OrderBy(x => x.IletisimId).FirstOrDefault());
         }
 
         [Route("cerez-politikasi")]
@@ -220,7 +220,7 @@ namespace CorporateWebsite.Controllers
             IletisimSeo();
             ViewBag.Uyari = mesaj;
             ViewBag.UyariBasarili = basarili;
-            return View(db.Iletisim.AsNoTracking().FirstOrDefault());
+            return View(db.Iletisim.AsNoTracking().OrderBy(x => x.IletisimId).FirstOrDefault());
         }
 
         private bool IletisimMesajiGonder(string name, string email, string subject, string message, string website, out string mesaj)
@@ -326,7 +326,7 @@ namespace CorporateWebsite.Controllers
         [OutputCache(Duration = 900)]
         public ActionResult Rss()
         {
-            var kimlik = db.Kimlik.AsNoTracking().FirstOrDefault();
+            var kimlik = db.Kimlik.AsNoTracking().OrderBy(x => x.KimlikId).FirstOrDefault();
             var siteAdi = kimlik?.Title ?? kimlik?.Unvan ?? "Blog";
             var yazilar = blogServisi.Yayindakiler().Take(RssYaziSayisi).ToList();
             XNamespace atom = "http://www.w3.org/2005/Atom";
@@ -496,7 +496,7 @@ namespace CorporateWebsite.Controllers
         [OutputCache(Duration = 3600)]
         public ActionResult LlmsTxt()
         {
-            var kimlik = db.Kimlik.AsNoTracking().FirstOrDefault();
+            var kimlik = db.Kimlik.AsNoTracking().OrderBy(x => x.KimlikId).FirstOrDefault();
             var ad = kimlik?.Unvan ?? kimlik?.Title ?? "Kurumsal";
             var m = new StringBuilder();
             m.Append("# ").Append(ad).Append("\n\n");
