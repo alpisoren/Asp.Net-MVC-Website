@@ -90,6 +90,15 @@ docker compose run --rm -it web yonetici-ekle ornek@alanadi.com
 
 Üretilen dosyayı gözden geçirin (ör. yeniden adlandırmada EF "ekle + sil" üretir, `RenameColumn` ile değiştirin). Uygulama açılışta bekleyen migration'ları uygular (`Veritabani:AcilistaGuncelle`, varsayılan `true`). Site en az yetkili bir SQL kullanıcısıyla çalışıyorsa bunu `false` yapın ve migration'ları yetkili bağlantıyla ayrı çalıştırın: `dotnet CorporateWebsite.dll veritabani-guncelle` (`Veritabani:UygulamaKullanicisi` / `UygulamaSifresi` doluysa o kullanıcıyı da okuma/yazma yetkisiyle oluşturur; Docker'da `veritabani` servisi bunu yapar). Otomatik migration döneminden kalan veritabanları ilk açılışta `Baslangic` migration'ına bağlanır (`Migrations/MevcutVeritabaniUyumu.cs`).
 
+## Site simgesi
+
+Simgeler (32, 48, 96 ve 180 piksel) tek harften üretilir; varsayılan tema renkleri ve başlık yazı tipiyle "K". Pillow gerekir (`pip install pillow`):
+
+```powershell
+python tools\SiteSimgesi.py                                          # temanın simgesi
+python tools\SiteSimgesi.py --harf A --zemin "#0B3D2E" --renk "#FFFFFF"
+```
+
 ## Testler
 
 ```powershell
