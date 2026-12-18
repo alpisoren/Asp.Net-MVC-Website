@@ -403,6 +403,10 @@ img { max-width: 100%; height: auto; }
     .kw-service-detail .kw-service-text { padding-top: 0; }
 }
 .kw-service-detail h2 { font-size: var(--step-2); margin: 0 0 var(--space-4); overflow-wrap: anywhere; }
+/* Hizmet başlıkları detay sayfasına bağlanır: başlık gibi görünür, üzerine gelince kenar çubuğu bağlantılarıyla aynı vurgu */
+.kw-service h3 a, .kw-service-detail h2 a { color: inherit; text-decoration: none; }
+.kw-service h3 a:hover, .kw-service-detail h2 a:hover { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; }
+.kw-service-detail .kw-service-text .kw-link { display: inline-block; margin-top: var(--space-3); }
 
 /* ---------------------------------------------------------------- Görsel kutuları */
 .kw-about-media { margin: 0; }

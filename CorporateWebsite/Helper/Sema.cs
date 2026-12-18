@@ -56,7 +56,7 @@ namespace CorporateWebsite.Helper
                 }
                 var profiller = new List<string>();
                 if (!string.IsNullOrWhiteSpace(iletisim.Facebook)) profiller.Add("https://www.facebook.com/" + iletisim.Facebook.Trim());
-                if (!string.IsNullOrWhiteSpace(iletisim.Twitter)) profiller.Add("https://twitter.com/" + iletisim.Twitter.Trim());
+                if (!string.IsNullOrWhiteSpace(iletisim.Twitter)) profiller.Add("https://x.com/" + iletisim.Twitter.Trim());
                 if (!string.IsNullOrWhiteSpace(iletisim.Instagram)) profiller.Add("https://www.instagram.com/" + iletisim.Instagram.Trim());
                 if (profiller.Count > 0)
                 {
@@ -118,6 +118,57 @@ namespace CorporateWebsite.Helper
             {
                 d["keywords"] = string.Join(", ", etiketler);
             }
+            return d;
+        }
+
+        /// <summary>Sayfanın kendisi (AboutPage, ContactPage ...): siteye ve kuruma @id ile bağlanır.</summary>
+        public static Dictionary<string, object> Sayfa(HttpRequest istek, string tur, string yol, string ad, string aciklama)
+        {
+            var kok = SeoAdres.Kok(istek);
+            var adres = SeoAdres.Mutlak(istek, yol);
+            var d = Yeni(tur);
+            d["@id"] = adres + "#sayfa";
+            d["url"] = adres;
+            Ekle(d, "name", ad);
+            Ekle(d, "description", aciklama);
+            d["inLanguage"] = "tr-TR";
+            d["isPartOf"] = new Dictionary<string, object> { { "@id", kok + "/#site" } };
+            d["about"] = new Dictionary<string, object> { { "@id", kok + "/#kurum" } };
+            return d;
+        }
+
+        /// <summary>Hizmet listesi: her hizmet, sağlayıcısı kurum olan bir Service öğesi.</summary>
+        public static Dictionary<string, object> Hizmetler(HttpRequest istek, IEnumerable<Hizmet> hizmetler)
+        {
+            var kok = SeoAdres.Kok(istek);
+            var d = Yeni("ItemList");
+            Ekle(d, "name", "Hizmetlerimiz");
+            d["url"] = SeoAdres.Mutlak(istek, "/Hizmetlerimiz");
+            d["itemListElement"] = hizmetler.Select((h, i) => new Dictionary<string, object>
+            {
+                { "@type", "ListItem" }, { "position", i + 1 }, { "item", HizmetOgesi(istek, kok, h, new Dictionary<string, object> { { "@type", "Service" } }) }
+            }).ToList();
+            return d;
+        }
+
+        /// <summary>Tek hizmetin detay sayfası: sağlayıcısı kurum olan Service.</summary>
+        public static Dictionary<string, object> Hizmet(HttpRequest istek, Hizmet hizmet)
+        {
+            return HizmetOgesi(istek, SeoAdres.Kok(istek), hizmet, Yeni("Service"));
+        }
+
+        private static Dictionary<string, object> HizmetOgesi(HttpRequest istek, string kok, Hizmet h, Dictionary<string, object> d)
+        {
+            var adres = SeoAdres.Mutlak(istek, SeoHelper.HizmetUrl(h.Baslik, h.HizmetId));
+            d["@id"] = adres + "#hizmet";
+            Ekle(d, "name", h.Baslik);
+            d["url"] = adres;
+            Ekle(d, "description", MetinHelper.Ozet(h.Aciklama, 300));
+            if (!string.IsNullOrEmpty(h.ResimUrl))
+            {
+                d["image"] = SeoAdres.Mutlak(istek, h.ResimUrl);
+            }
+            d["provider"] = new Dictionary<string, object> { { "@id", kok + "/#kurum" } };
             return d;
         }
 

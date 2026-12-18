@@ -20,9 +20,10 @@
             <ul class="kw-services">
                 @foreach (var item in Model)
                 {
+                    var adres = SeoHelper.HizmetUrl(item.Baslik, item.HizmetId);
                     <li class="kw-service kw-service-detail">
                         <div>
-                            <h2>@item.Baslik</h2>
+                            <h2><a href="@adres">@item.Baslik</a></h2>
                             @if (!string.IsNullOrEmpty(item.ResimUrl))
                             {
                                 <figure class="kw-service-cover">
@@ -30,7 +31,11 @@
                                 </figure>
                             }
                         </div>
-                        <div class="kw-service-text kw-prose">@Html.Raw(HtmlTemizleyici.Temizle(item.Aciklama))</div>
+                        @* Tam metin yalnızca detay sayfasında (aynı içerik iki adreste olmasın); burada özet ve bağlantı. *@
+                        <div class="kw-service-text kw-prose">
+                            <p>@MetinHelper.Ozet(item.Aciklama, 320)</p>
+                            <a class="kw-link" href="@adres">@item.Baslik hakkında ayrıntılar</a>
+                        </div>
                     </li>
                 }
             </ul>

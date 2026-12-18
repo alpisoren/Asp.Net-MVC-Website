@@ -1,0 +1,51 @@
+@model CorporateWebsite.Models.Model.Hizmet
+@using CorporateWebsite.Helper;
+@{
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+    ViewBag.Title = Model.Baslik;
+    ViewBag.SayfaBasligi = Model.Baslik;
+    ViewBag.UstSayfaAd = "Hizmetlerimiz";
+    ViewBag.UstSayfaUrl = "/Hizmetlerimiz";
+    var digerleri = (IList<CorporateWebsite.Models.Model.Hizmet>)ViewBag.DigerHizmetler ?? new List<CorporateWebsite.Models.Model.Hizmet>();
+}
+
+<section class="kw-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-8">
+                <article>
+                    @if (!string.IsNullOrEmpty(Model.ResimUrl))
+                    {
+                        <figure class="kw-article-cover">
+                            <img src="@Model.ResimUrl" alt="@Model.Baslik" width="1200" height="675" fetchpriority="high">
+                        </figure>
+                    }
+                    <div class="kw-prose">
+                        @Html.Raw(HtmlTemizleyici.Temizle(Model.Aciklama))
+                    </div>
+                </article>
+            </div>
+            <div class="col-lg-4">
+                <aside class="kw-sidebar" aria-label="Hizmetler">
+                    @if (digerleri.Count > 0)
+                    {
+                        <section class="kw-sidebar-box" aria-labelledby="diger-hizmetler-baslik">
+                            <h2 id="diger-hizmetler-baslik">Diğer hizmetlerimiz</h2>
+                            <ul class="kw-sidebar-list">
+                                @foreach (var h in digerleri)
+                                {
+                                    <li><a href="@SeoHelper.HizmetUrl(h.Baslik, h.HizmetId)"><span>@h.Baslik</span></a></li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                    <section class="kw-sidebar-box" aria-labelledby="hizmet-iletisim-baslik">
+                        <h2 id="hizmet-iletisim-baslik">Bu hizmet için görüşelim</h2>
+                        <p class="kw-form-note">İhtiyacınızı anlatın, size uygun yolu birlikte planlayalım.</p>
+                        <a class="kw-btn kw-btn-primary" href="/Iletisim">Projenizi anlatın</a>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>

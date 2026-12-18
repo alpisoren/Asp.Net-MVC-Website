@@ -1,4 +1,4 @@
-using CorporateWebsite.Helper;
+﻿using CorporateWebsite.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CorporateWebsite.Tests
@@ -33,6 +33,13 @@ namespace CorporateWebsite.Tests
         {
             Assert.AreEqual("/BlogPost/yeni-hizmetimiz-12", SeoHelper.BlogUrl("Yeni Hizmetimiz", 12));
             Assert.AreEqual("/BlogPost/teknoloji/3", SeoHelper.KategoriUrl("Teknoloji", 3));
+        }
+
+        [TestMethod]
+        public void HizmetUrl_kalici_adres_uretir_ve_bos_slugda_yedek_kullanir()
+        {
+            Assert.AreEqual("/Hizmetlerimiz/web-uygulamalari-4", SeoHelper.HizmetUrl("Web uygulamaları", 4));
+            Assert.AreEqual("/Hizmetlerimiz/hizmet-7", SeoHelper.HizmetUrl("?!", 7));
         }
 
         [TestMethod]

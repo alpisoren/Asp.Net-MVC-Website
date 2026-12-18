@@ -76,6 +76,19 @@ namespace CorporateWebsite.Controllers
             return seo;
         }
 
+        /// <summary>
+        /// Adres kalıcı yoldan yalnızca harf büyüklüğü ya da sondaki eğik çizgiyle ayrılıyorsa (/hakkimizda, /Hakkimizda/)
+        /// sorgu dizesi korunarak 301 ile tek adrese gönderir; aynı içerik birden çok adreste dizine girmez.
+        /// </summary>
+        private ActionResult KaliciAdreseYonlendir(string yol)
+        {
+            if (string.Equals(Request.Path.Value, yol, StringComparison.Ordinal))
+            {
+                return null;
+            }
+            return RedirectPermanent(yol + Request.QueryString);
+        }
+
         /// <summary>Sayfalı listelerde 2. ve sonraki sayfalar kendi adresini canonical gösterir.</summary>
         private static string SayfaliAdres(string yol, int sayfa)
         {
@@ -95,26 +108,72 @@ namespace CorporateWebsite.Controllers
         [Route("Hakkimizda")]
         public ActionResult Hakkimizda()
         {
+            var yonlendir = KaliciAdreseYonlendir("/Hakkimizda");
+            if (yonlendir != null)
+            {
+                return yonlendir;
+            }
             FooterLoader();
             var h = db.Hakkimizda.AsNoTracking().FirstOrDefault();
-            SeoAyarla("/Hakkimizda", h?.Aciklama).Resim = "/Content/SiteLayout/assets/img/why-us.jpg";
+            var seo = SeoAyarla("/Hakkimizda", h?.Aciklama);
+            seo.Resim = "/Content/SiteLayout/assets/img/why-us.jpg";
+            seo.YapisalVeri.Add(Sema.Sayfa(Request, "AboutPage", "/Hakkimizda", "Hakkımızda", seo.Aciklama));
             return View(h);
         }
 
         [Route("Hizmetlerimiz")]
         public ActionResult Hizmetlerimiz()
         {
+            var yonlendir = KaliciAdreseYonlendir("/Hizmetlerimiz");
+            if (yonlendir != null)
+            {
+                return yonlendir;
+            }
             FooterLoader();
             var hizmetler = db.Hizmet.AsNoTracking().OrderByDescending(x => x.HizmetId).ToList();
             var seo = SeoAyarla("/Hizmetlerimiz", hizmetler.Count == 0 ? null
                 : "Hizmetlerimiz: " + string.Join(", ", hizmetler.Select(x => x.Baslik)) + ".");
             seo.Resim = hizmetler.Select(x => x.ResimUrl).FirstOrDefault(x => !string.IsNullOrEmpty(x));
+            if (hizmetler.Count > 0)
+            {
+                seo.YapisalVeri.Add(Sema.Hizmetler(Request, hizmetler));
+            }
             return View(hizmetler);
+        }
+
+        [Route("Hizmetlerimiz/{baslik}-{id:int}")]
+        public ActionResult HizmetDetay(int id)
+        {
+            var hizmet = db.Hizmet.AsNoTracking().FirstOrDefault(x => x.HizmetId == id);
+            if (hizmet == null)
+            {
+                return SayfaBulunamadi();
+            }
+
+            // Başlık değişse ya da slug elle yazılsa bile tek kalıcı adres kullanılır (301).
+            var dogruUrl = SeoHelper.HizmetUrl(hizmet.Baslik, hizmet.HizmetId);
+            if (!string.Equals(Request.Path.Value, dogruUrl, StringComparison.Ordinal))
+            {
+                return RedirectPermanent(dogruUrl);
+            }
+
+            FooterLoader();
+            ViewBag.DigerHizmetler = db.Hizmet.AsNoTracking().Where(x => x.HizmetId != id)
+                .OrderByDescending(x => x.HizmetId).ToList();
+            var seo = SeoAyarla(dogruUrl, hizmet.Aciklama);
+            seo.Resim = string.IsNullOrEmpty(hizmet.ResimUrl) ? null : hizmet.ResimUrl;
+            seo.YapisalVeri.Add(Sema.Hizmet(Request, hizmet));
+            return View(hizmet);
         }
 
         [Route("Iletisim")]
         public ActionResult Iletisim()
         {
+            var yonlendir = KaliciAdreseYonlendir("/Iletisim");
+            if (yonlendir != null)
+            {
+                return yonlendir;
+            }
             FooterLoader();
             IletisimSeo();
             return View(db.Iletisim.AsNoTracking().FirstOrDefault());
@@ -123,6 +182,11 @@ namespace CorporateWebsite.Controllers
         [Route("cerez-politikasi")]
         public ActionResult CerezPolitikasi()
         {
+            var yonlendir = KaliciAdreseYonlendir("/cerez-politikasi");
+            if (yonlendir != null)
+            {
+                return yonlendir;
+            }
             FooterLoader();
             SeoAyarla("/cerez-politikasi", "Sitede kullanılan zorunlu çerezler, tarayıcıda saklanan tercihler ve analitik çerezler hakkında bilgi.");
             return View();
@@ -135,6 +199,7 @@ namespace CorporateWebsite.Controllers
             var parcalar = new[] { i?.Adres, i?.Telefon, i?.Eposta }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
             var seo = SeoAyarla("/Iletisim", parcalar.Count == 0 ? null
                 : "Bize ulaşın: " + string.Join(" · ", parcalar) + ". İletişim formundan mesaj da gönderebilirsiniz.");
+            seo.YapisalVeri.Add(Sema.Sayfa(Request, "ContactPage", "/Iletisim", "İletişim", seo.Aciklama));
             seo.YapisalVeri.Add(Sema.Kurum(Request, ViewBag.Kimlik as Models.Model.Kimlik, i));
         }
 
@@ -205,6 +270,11 @@ namespace CorporateWebsite.Controllers
         [Route("BlogPost")]
         public ActionResult Blog(int Page = 1, string q = null)
         {
+            var yonlendir = KaliciAdreseYonlendir("/BlogPost");
+            if (yonlendir != null)
+            {
+                return yonlendir;
+            }
             FooterLoader();
             q = MetinHelper.Kirp(q);
             if (q != null && q.Length > 100)
@@ -241,8 +311,13 @@ namespace CorporateWebsite.Controllers
             }
             FooterLoader();
             ViewBag.Etiket = etiket;
-            SeoAyarla(SayfaliAdres(EtiketHelper.Url(etiket), Page),
+            var seo = SeoAyarla(SayfaliAdres(EtiketHelper.Url(etiket), Page),
                 "#" + etiket + " etiketli yazılar: " + string.Join(", ", yazilar.Select(x => x.Baslik)));
+            if (yazilar.TotalItemCount < 2)
+            {
+                // Tek yazılı etiket sayfası o yazının ince bir kopyası: dizine alınmaz, bağlantısı izlenir.
+                seo.Robots = "noindex, follow";
+            }
             return View(yazilar);
         }
 
@@ -371,6 +446,11 @@ namespace CorporateWebsite.Controllers
             XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
             var adresler = new List<string> { "/", "/Hakkimizda", "/Hizmetlerimiz", "/Iletisim", "/BlogPost", "/cerez-politikasi" };
 
+            adresler.AddRange(db.Hizmet.AsNoTracking()
+                .OrderByDescending(x => x.HizmetId)
+                .Select(x => new { x.HizmetId, x.Baslik }).ToList()
+                .Select(x => SeoHelper.HizmetUrl(x.Baslik, x.HizmetId)));
+
             adresler.AddRange(db.Kategori.AsNoTracking()
                 .Select(x => new { x.KategoriId, x.KategoriAd }).ToList()
                 .Select(x => SeoHelper.KategoriUrl(x.KategoriAd, x.KategoriId)));
@@ -406,6 +486,74 @@ namespace CorporateWebsite.Controllers
                         + "Disallow: /Iletisim/\n"
                         + "Sitemap: " + MutlakUrl("/sitemap.xml") + "\n";
             return Content(metin, "text/plain", Encoding.UTF8);
+        }
+
+        /// <summary>
+        /// llms.txt (llmstxt.org): yapay zekâ asistanları için sitenin Markdown özeti ve ana sayfaları.
+        /// Google Arama kullanmaz; yalnızca veritabanındaki bilgiler yazılır.
+        /// </summary>
+        [Route("llms.txt")]
+        [OutputCache(Duration = 3600)]
+        public ActionResult LlmsTxt()
+        {
+            var kimlik = db.Kimlik.AsNoTracking().FirstOrDefault();
+            var ad = kimlik?.Unvan ?? kimlik?.Title ?? "Kurumsal";
+            var m = new StringBuilder();
+            m.Append("# ").Append(ad).Append("\n\n");
+            if (!string.IsNullOrWhiteSpace(kimlik?.Description))
+            {
+                m.Append("> ").Append(kimlik.Description.Trim()).Append("\n\n");
+            }
+
+            m.Append("## Sayfalar\n\n");
+            m.Append("- [Hakkımızda](").Append(MutlakUrl("/Hakkimizda")).Append(")\n");
+            m.Append("- [Hizmetlerimiz](").Append(MutlakUrl("/Hizmetlerimiz")).Append(")\n");
+            m.Append("- [İletişim](").Append(MutlakUrl("/Iletisim")).Append(")\n");
+            m.Append("- [Blog](").Append(MutlakUrl("/BlogPost")).Append(")\n");
+
+            var hizmetler = db.Hizmet.AsNoTracking().OrderByDescending(x => x.HizmetId).ToList();
+            if (hizmetler.Count > 0)
+            {
+                m.Append("\n## Hizmetler\n\n");
+                foreach (var h in hizmetler)
+                {
+                    m.Append("- [").Append(h.Baslik).Append("](").Append(MutlakUrl(SeoHelper.HizmetUrl(h.Baslik, h.HizmetId))).Append(")");
+                    var ozet = MetinHelper.Ozet(h.Aciklama, 160);
+                    if (!string.IsNullOrWhiteSpace(ozet))
+                    {
+                        m.Append(": ").Append(ozet);
+                    }
+                    m.Append("\n");
+                }
+            }
+
+            var yazilar = blogServisi.Yayindakiler().Take(RssYaziSayisi).ToList();
+            if (yazilar.Count > 0)
+            {
+                m.Append("\n## Blog yazıları\n\n");
+                foreach (var y in yazilar)
+                {
+                    m.Append("- [").Append(y.Baslik).Append("](").Append(MutlakUrl(SeoHelper.BlogUrl(y.Baslik, y.BlogId))).Append(")");
+                    var ozet = MetinHelper.Ozet(y.Icerik, 160);
+                    if (!string.IsNullOrWhiteSpace(ozet))
+                    {
+                        m.Append(": ").Append(ozet);
+                    }
+                    m.Append("\n");
+                }
+            }
+
+            m.Append("\n## Optional\n\n");
+            m.Append("- [Çerez Politikası](").Append(MutlakUrl("/cerez-politikasi")).Append(")\n");
+            m.Append("- [RSS akışı](").Append(MutlakUrl("/rss.xml")).Append(")\n");
+            return Content(m.ToString(), "text/plain", Encoding.UTF8);
+        }
+
+        /// <summary>Tarayıcıların ve bazı botların kendiliğinden istediği /favicon.ico, sitenin simgesine gider.</summary>
+        [Route("favicon.ico")]
+        public ActionResult Favicon()
+        {
+            return RedirectPermanent("/Content/SiteLayout/assets/img/favicon-48.png");
         }
 
         /// <summary>

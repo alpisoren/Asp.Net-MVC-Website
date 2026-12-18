@@ -13,7 +13,8 @@
     switch (aksiyon)
     {
         case "Hakkimizda": aktif = "hakkimizda"; break;
-        case "Hizmetlerimiz": aktif = "hizmetler"; break;
+        case "Hizmetlerimiz":
+        case "HizmetDetay": aktif = "hizmetler"; break;
         case "Blog":
         case "BlogDetay":
         case "KategoriBlog": aktif = "blog"; break;
@@ -27,7 +28,8 @@
 
     string sayfaBasligi = ViewBag.SayfaBasligi;
     string baslik = ViewBag.Title as string;
-    string tamBaslik = string.IsNullOrEmpty(baslik) ? (kimlik?.Title ?? unvan) : baslik + " | " + (kimlik?.Title ?? unvan);
+    // Ana sayfa: yönetim panelindeki "Site Başlık" (anahtar kelimeli uzun başlık). İç sayfalar: "Sayfa | Ünvan" (kısa marka adı).
+    string tamBaslik = string.IsNullOrEmpty(baslik) ? (kimlik?.Title ?? unvan) : baslik + " | " + unvan;
     ViewBag.TamBaslik = tamBaslik;
 
     string eposta = iletisim?.Eposta;
@@ -46,12 +48,15 @@
     {
         <meta name="google-site-verification" content="@Ayarlar.Site.GoogleSiteDogrulama">
     }
-    <link rel="alternate" type="application/rss+xml" title="@(kimlik?.Title ?? unvan) — Blog" href="/rss.xml">
+    <link rel="alternate" type="application/rss+xml" title="@unvan — Blog" href="/rss.xml">
     <meta name="theme-color" content="@siteTemasi.AcikZemin">
     <meta name="color-scheme" content="light dark">
 
-    <link href="/Content/SiteLayout/assets/img/favicon.png" rel="icon">
-    <link href="/Content/SiteLayout/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    @* Site simgesi: Google arama sonuçları için 48'in katı (48×48, 96×96); sekme için 32×32. Sürüm eki eski simgeyi önbellekten düşürür. *@
+    <link href="~/Content/SiteLayout/assets/img/favicon-48.png" asp-append-version="true" rel="icon" type="image/png" sizes="48x48">
+    <link href="~/Content/SiteLayout/assets/img/favicon-96.png" asp-append-version="true" rel="icon" type="image/png" sizes="96x96">
+    <link href="~/Content/SiteLayout/assets/img/favicon.png" asp-append-version="true" rel="icon" type="image/png" sizes="32x32">
+    <link href="~/Content/SiteLayout/assets/img/apple-touch-icon.png" asp-append-version="true" rel="apple-touch-icon" sizes="180x180">
 
     <!-- Yazı tipleri (başlık Bricolage Grotesque, metin Instrument Sans) sitenin kendi sunucusundan; ilk ekranda kullanılan ikisi önceden yüklenir -->
     <link rel="preload" href="/Content/SiteLayout/fonts/instrument-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
