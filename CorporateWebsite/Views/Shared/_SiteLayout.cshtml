@@ -25,7 +25,8 @@
 
     string sayfaBasligi = ViewBag.SayfaBasligi;
     string baslik = ViewBag.Title as string;
-    string tamBaslik = string.IsNullOrEmpty(baslik) ? (kimlik?.Title ?? unvan) : baslik + " | " + (kimlik?.Title ?? unvan);
+    // Ana sayfa: yönetim panelindeki "Site Başlık" (anahtar kelimeli uzun başlık). İç sayfalar: "Sayfa | Ünvan" (kısa marka adı).
+    string tamBaslik = string.IsNullOrEmpty(baslik) ? (kimlik?.Title ?? unvan) : baslik + " | " + unvan;
     ViewBag.TamBaslik = tamBaslik;
 
     string eposta = iletisim?.Eposta;
@@ -44,7 +45,7 @@
     {
         <meta name="google-site-verification" content="@Ayarlar.Site.GoogleSiteDogrulama">
     }
-    <link rel="alternate" type="application/rss+xml" title="@(kimlik?.Title ?? unvan) — Blog" href="/rss.xml">
+    <link rel="alternate" type="application/rss+xml" title="@unvan — Blog" href="/rss.xml">
     <meta name="theme-color" content="#F4F5F7">
     <meta name="color-scheme" content="light dark">
 

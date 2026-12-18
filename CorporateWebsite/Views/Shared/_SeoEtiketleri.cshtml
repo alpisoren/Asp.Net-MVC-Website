@@ -1,9 +1,10 @@
 ﻿@using CorporateWebsite.Helper
+@* "<!script": etiket yardımcısı type özniteliğini yeniden kodlamasın ("ld&#x2B;json" yerine "ld+json"). *@
 @* Arama motoru ve sosyal paylaşım etiketleri. Veri: ViewBag.Seo (SeoBilgisi); eksikler site kimliğinden tamamlanır. *@
 @{
     var seo = ViewBag.Seo as SeoBilgisi ?? new SeoBilgisi();
     var kimlik = ViewBag.Kimlik as CorporateWebsite.Models.Model.Kimlik;
-    string siteAdi = kimlik?.Title ?? kimlik?.Unvan ?? "Kurumsal";
+    string siteAdi = kimlik?.Unvan ?? kimlik?.Title ?? "Kurumsal";
     string tamBaslik = ViewBag.TamBaslik as string ?? siteAdi;
     string aciklama = seo.Aciklama ?? kimlik?.Description;
     string canonical = SeoAdres.Mutlak(Context.Request, seo.Canonical);
@@ -11,6 +12,7 @@
 
     // Paylaşım görseli: sayfanın kendi görseli, yoksa 1200×630 varsayılan görsel (büyük kart).
     string resim = SeoAdres.Mutlak(Context.Request, seo.Resim ?? "/Content/SiteLayout/assets/img/paylasim-varsayilan.jpg");
+    bool varsayilanResim = seo.Resim == null;
 
     // Konum (breadcrumb) yapılandırılmış verisi: layout'taki görünür konum çubuğuyla aynı bilgi
     string sayfaBasligi = ViewBag.SayfaBasligi as string;
@@ -47,6 +49,11 @@
 }
 <meta property="og:url" content="@sayfaAdresi">
 <meta property="og:image" content="@resim">
+@if (varsayilanResim)
+{
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+}
 <meta property="og:image:alt" content="@tamBaslik">
 @if (seo.Tur == "article")
 {
@@ -72,9 +79,9 @@
 <meta name="twitter:image" content="@resim">
 @if (kirinti.Count > 1 && seo.Robots == null)
 {
-    <script type="application/ld+json">@JsonLd.Yaz(Sema.Kirinti(Context.Request, kirinti, canonical ?? sayfaAdresi))</script>
+    <!script type="application/ld+json">@JsonLd.Yaz(Sema.Kirinti(Context.Request, kirinti, canonical ?? sayfaAdresi))</!script>
 }
 @foreach (var veri in seo.YapisalVeri)
 {
-    <script type="application/ld+json">@JsonLd.Yaz(veri)</script>
+    <!script type="application/ld+json">@JsonLd.Yaz(veri)</!script>
 }
