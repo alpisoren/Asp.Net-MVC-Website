@@ -68,7 +68,7 @@ namespace CorporateWebsite.Services
         /// <summary>Sitede kullanılan temanın kodu; kayıt ya da seçim yoksa varsayılan tema.</summary>
         public SiteTemasi GecerliTema()
         {
-            var kod = db.Kimlik.AsNoTracking().Select(x => x.SiteTemasi).FirstOrDefault();
+            var kod = db.Kimlik.AsNoTracking().OrderBy(x => x.KimlikId).Select(x => x.SiteTemasi).FirstOrDefault();
             return SiteTemalari.Bul(kod);
         }
 

@@ -68,8 +68,8 @@ namespace CorporateWebsite.Controllers
             {
                 using (var db = new KurumsalDBContext())
                 {
-                    ViewBag.Kimlik = db.Kimlik.AsNoTracking().FirstOrDefault();
-                    ViewBag.Iletisim = db.Iletisim.AsNoTracking().FirstOrDefault();
+                    ViewBag.Kimlik = db.Kimlik.AsNoTracking().OrderBy(x => x.KimlikId).FirstOrDefault();
+                    ViewBag.Iletisim = db.Iletisim.AsNoTracking().OrderBy(x => x.IletisimId).FirstOrDefault();
                 }
             }
             catch (Exception ex)
