@@ -1,7 +1,7 @@
 # Kurumsal Web — .NET 10 (Linux). Hem docker-compose.yml (kendi sunucunuz) hem Vercel (Container runtime) bu imajı kullanır.
 # Derleme: docker build -t kurumsal-web .
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS derleme
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS derleme
 WORKDIR /kaynak
 
 # Yalnızca linux-x64 için yayınlanır: diğer platformların yerel kütüphaneleri (SkiaSharp vb.) imaja girmez.
