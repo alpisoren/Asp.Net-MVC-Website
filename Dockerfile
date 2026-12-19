@@ -16,7 +16,7 @@ COPY CorporateWebsite/ CorporateWebsite/
 RUN dotnet publish CorporateWebsite/CorporateWebsite.csproj -c Release -o /yayin --no-restore \
     -r $RID --self-contained false /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS calisma
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS calisma
 WORKDIR /uygulama
 
 # Türkçe tarih/sayı biçimleri için ICU (resmî imajda var); saat dilimi İstanbul.
