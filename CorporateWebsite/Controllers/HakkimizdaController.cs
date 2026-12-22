@@ -42,6 +42,7 @@ namespace CorporateWebsite.Controllers
                 {
                     return NotFound();
                 }
+                TempData["Basari"] = "Hakkımızda metni güncellendi.";
                 return RedirectToAction("Index");
             }
             hakkimizda.HakkimizdaId = id;

@@ -30,7 +30,14 @@
         </dt>
 
         <dd>
-            <img src="@Model.ResimURL" width="150" height="50" />
+            @if (!string.IsNullOrEmpty(Model.ResimURL))
+            {
+                <img class="kp-mevcut-resim" src="@Model.ResimURL" alt="" />
+            }
+            else
+            {
+                <span class="text-muted">Resim yok</span>
+            }
         </dd>
 
     </dl>

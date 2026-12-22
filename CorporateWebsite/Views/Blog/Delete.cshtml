@@ -3,6 +3,8 @@
 @{
     ViewBag.Title = "Yazıyı Sil";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    // Onay sayfası kısa kalır: yazının tamamı değil, tanımaya yetecek kadarı
+    string ozet = MetinHelper.Ozet(Model.Icerik, 200);
 }
 
 
@@ -11,14 +13,6 @@
 <div>
     <dl class="dl-horizontal">
         <dt>
-            @Html.DisplayNameFor(model => model.BlogId)
-        </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.BlogId)
-        </dd>
-       
-        <dt>
             @Html.DisplayNameFor(model => model.Baslik)
         </dt>
 
@@ -26,13 +20,14 @@
             @Html.DisplayFor(model => model.Baslik)
         </dd>
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Icerik)
-        </dt>
+        <dt>Yayın tarihi</dt>
+        <dd>@Model.YayinTarihi.ToString("d MMMM yyyy", TarihHelper.Tr)</dd>
 
-        <dd>
-            @Html.Raw(HtmlTemizleyici.Temizle(Model.Icerik))
-        </dd>
+        <dt>Özet</dt>
+        <dd>@(string.IsNullOrWhiteSpace(ozet) ? "—" : ozet)</dd>
+
+        <dt>Yorum sayısı</dt>
+        <dd>@ViewBag.YorumSayisi</dd>
 
     </dl>
 

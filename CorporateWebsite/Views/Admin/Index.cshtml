@@ -49,7 +49,7 @@
                             {
                                 <tr>
                                     <td>@y.AdSoyad</td>
-                                    <td><span class="kp-clamp">@y.Icerik</span></td>
+                                    <td>@await Html.PartialAsync("_YorumMetni", y.Icerik ?? "")</td>
                                     <td><span class="kp-clamp">@(y.Blog?.Baslik)</span></td>
                                     <td>
                                         @using (Html.BeginForm("OnayDegistir", "Yorum", new { id = y.YorumId, donus = "/yonetimpaneli" }, FormMethod.Post, null, new { @class = "kp-inline" }))

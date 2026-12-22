@@ -43,6 +43,7 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "Site kimliği güncellendi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);

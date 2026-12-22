@@ -44,6 +44,7 @@ namespace CorporateWebsite.Controllers
                 var sonuc = Servis.Olustur(slider, ResimURL);
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "Slayt kaydedildi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -70,6 +71,7 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "Slayt güncellendi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -94,6 +96,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            TempData["Basari"] = "Slayt silindi.";
             return RedirectToAction("Index");
         }
 

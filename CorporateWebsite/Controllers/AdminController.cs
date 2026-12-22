@@ -185,6 +185,7 @@ namespace CorporateWebsite.Controllers
                 var sonuc = servis.Olustur(model);
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "Yönetici eklendi: " + model.Eposta;
                     return RedirectToAction("Adminler");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -226,6 +227,7 @@ namespace CorporateWebsite.Controllers
                         // Kendi şifresini değiştiren yöneticinin diğer oturumları düşer; bu oturum yeni damgayla sürer.
                         await OturumuYenile(id);
                     }
+                    TempData["Basari"] = "Yönetici güncellendi: " + model.Eposta;
                     return RedirectToAction("Adminler");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -246,6 +248,10 @@ namespace CorporateWebsite.Controllers
             if (!sonuc.Basarili)
             {
                 TempData["Uyari"] = sonuc.Hatalar.First().Value;
+            }
+            else
+            {
+                TempData["Basari"] = "Yönetici silindi.";
             }
             return RedirectToAction("Adminler");
         }

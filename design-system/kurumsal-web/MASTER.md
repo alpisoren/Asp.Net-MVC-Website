@@ -68,6 +68,7 @@ Panelde **Site Ayarları → Site Teması** sayfasından beş hazır tema seçil
   Numara kullanılmaz; hizmetler bir sıra değildir.
 - **Blog kartı** kutusuz (`.kw-post`): görsel, meta, başlık, özet. Görsel yoksa mürekkep zeminde başlığın ilk harfi + imleç.
 - Hero: metin solda, slayt görseli sağda (görsel yoksa tek sütun). Slaytlar kendiliğinden dönmez.
+  992 px altında görsel metnin altında ve 16:9'dur; görselli slaytların arasındaki görselsiz slaytta aynı yeri mürekkep zeminli harf + imleç tutar.
 - Köşeler: 6 px (düğme, giriş alanı), 10 px (görsel, kutu). Hap biçimi yok. Gölge yalnızca çerez bandında.
 
 ```

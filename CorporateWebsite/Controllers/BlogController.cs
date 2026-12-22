@@ -5,6 +5,7 @@ using CorporateWebsite.Filters;
 using CorporateWebsite.Models.DataContext;
 using CorporateWebsite.Models.ViewModel;
 using CorporateWebsite.Services;
+using System.Linq;
 
 namespace CorporateWebsite.Controllers
 {
@@ -40,6 +41,7 @@ namespace CorporateWebsite.Controllers
                 var sonuc = Servis.Olustur(model, ResimURL);
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + model.Baslik + "\" yazısı kaydedildi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -73,6 +75,7 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + model.Baslik + "\" yazısı güncellendi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -97,6 +100,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            ViewBag.YorumSayisi = db.Yorum.Count(x => x.BlogId == id);
             return View(b);
         }
 
@@ -108,6 +112,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            TempData["Basari"] = "Yazı ve yorumları silindi.";
             return RedirectToAction("Index");
         }
 

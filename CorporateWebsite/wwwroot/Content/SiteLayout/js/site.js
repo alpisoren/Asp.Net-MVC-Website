@@ -17,30 +17,46 @@
     window.addEventListener("load", kaydirmaDurumu);
     document.addEventListener("scroll", kaydirmaDurumu, { passive: true });
 
-    // Mobil menü
+    // Mobil menü: açıkken arkadaki içerik odaklanamaz ve kaymaz; dışına dokununca ya da Escape ile kapanır.
+    var menuDisi = document.querySelectorAll(".kw-skip-link, #header .logo, .kw-theme-toggle, #main, #footer, #kw-cerez, .back-to-top");
+
+    function menuAcikMi() {
+        return navbar.classList.contains("navbar-mobile");
+    }
+
+    function menuyuAyarla(acik) {
+        navbar.classList.toggle("navbar-mobile", acik);
+        toggle.classList.toggle("bi-list", !acik);
+        toggle.classList.toggle("bi-x", acik);
+        toggle.setAttribute("aria-expanded", acik ? "true" : "false");
+        document.documentElement.classList.toggle("kw-menu-acik", acik);
+        menuDisi.forEach(function (el) { el.inert = acik; });
+    }
+
     function menuyuKapat() {
-        if (!navbar.classList.contains("navbar-mobile")) { return; }
-        navbar.classList.remove("navbar-mobile");
-        toggle.classList.add("bi-list");
-        toggle.classList.remove("bi-x");
-        toggle.setAttribute("aria-expanded", "false");
+        if (menuAcikMi()) { menuyuAyarla(false); }
     }
 
     if (toggle && navbar) {
         toggle.setAttribute("aria-expanded", "false");
-        toggle.addEventListener("click", function () {
-            var acik = navbar.classList.toggle("navbar-mobile");
-            toggle.classList.toggle("bi-list", !acik);
-            toggle.classList.toggle("bi-x", acik);
-            toggle.setAttribute("aria-expanded", acik ? "true" : "false");
-        });
+        toggle.addEventListener("click", function () { menuyuAyarla(!menuAcikMi()); });
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") { menuyuKapat(); toggle.focus(); }
+            if (e.key === "Escape" && menuAcikMi()) { menuyuKapat(); toggle.focus(); }
+        });
+
+        // Açık menüde #navbar ekranı kaplayan perdedir; doğrudan ona dokunmak "dışarı" demektir
+        navbar.addEventListener("click", function (e) {
+            if (e.target === navbar && menuAcikMi()) { menuyuKapat(); toggle.focus(); }
         });
 
         navbar.querySelectorAll("ul a").forEach(function (a) {
             a.addEventListener("click", menuyuKapat);
+        });
+
+        // Menü açıkken ekran genişlerse (tablet döndürme) sayfa kilitli kalmasın
+        window.matchMedia("(min-width: 992px)").addEventListener("change", function (e) {
+            if (e.matches) { menuyuKapat(); }
         });
     }
 
@@ -48,7 +64,8 @@
     if (backToTop) {
         backToTop.addEventListener("click", function (e) {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            var azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: azHareket ? "auto" : "smooth" });
             var main = document.getElementById("main");
             if (main) { main.focus({ preventScroll: true }); }
         });

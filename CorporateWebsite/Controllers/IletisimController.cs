@@ -45,6 +45,7 @@ namespace CorporateWebsite.Controllers
             if (ModelState.IsValid)
             {
                 Servis.IletisimOlustur(iletisim);
+                TempData["Basari"] = "İletişim bilgileri kaydedildi.";
                 return RedirectToAction("Index");
             }
             return View(iletisim);
@@ -66,6 +67,7 @@ namespace CorporateWebsite.Controllers
                 {
                     return NotFound();
                 }
+                TempData["Basari"] = "İletişim bilgileri güncellendi.";
                 return RedirectToAction("Index");
             }
             iletisim.IletisimId = id;
@@ -86,6 +88,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            TempData["Basari"] = "İletişim bilgileri silindi.";
             return RedirectToAction("Index");
         }
 

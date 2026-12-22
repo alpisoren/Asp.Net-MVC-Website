@@ -46,12 +46,12 @@
     </div>
 
     <div class="form-group">
-        <label for="curl" class="control-label col-lg-2">Önceki Resim</label>
+        <span class="control-label col-md-2">Önceki Resim</span>
         <div class="col-md-10">
             
             @if (!string.IsNullOrEmpty(Model.ResimURL))
             {
-                <img src="@Model.ResimURL" width="150" height="100" alt="" />
+                <img class="kp-mevcut-resim" src="@Model.ResimURL" alt="" />
             }
             else
             {
@@ -65,7 +65,7 @@
         @Html.LabelFor(model => model.ResimURL, htmlAttributes: new { @class = "control-label col-md-2" })
         <div class="col-md-10">
 
-            <input type="file" name="ResimURL" accept=".png,.jpg,.jpeg" class="form-control" />
+            <input type="file" id="ResimURL" name="ResimURL" accept=".png,.jpg,.jpeg" class="form-control" />
         </div>
     </div>
 
