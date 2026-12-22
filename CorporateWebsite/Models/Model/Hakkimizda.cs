@@ -13,7 +13,7 @@ namespace CorporateWebsite.Models.Model
         [Key]
         public int HakkimizdaId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Hakkımızda metni zorunludur")]
         [DisplayName("Hakkımızda Açıklama")]
         public string Aciklama { get; set; }
 

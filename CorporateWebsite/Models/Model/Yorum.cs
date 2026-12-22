@@ -13,7 +13,7 @@ namespace CorporateWebsite.Models.Model
         [Key]
         public int YorumId { get; set; }
 
-        [Required, StringLength(50, ErrorMessage = "50 Karakter olmalıdır")]
+        [Required(ErrorMessage = "Ad soyad zorunludur"), StringLength(50, ErrorMessage = "50 Karakter olmalıdır")]
         [DisplayName("Ad Soyad")]
         public string AdSoyad { get; set; }
 

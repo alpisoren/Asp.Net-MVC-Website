@@ -10,24 +10,32 @@
         @Html.AntiForgeryToken()
         @Html.ValidationSummary(false, "", new { @class = "text-danger" })
         <div class="form-group ">
-            <label for="cname" class="control-label col-lg-2">Başlık<span class="required">*</span></label>
+            <label for="Baslik" class="control-label col-lg-2">Başlık<span class="required">*</span></label>
             <div class="col-lg-10">
                 <input class="form-control" id="Baslik" name="Baslik" maxlength="150" type="text" required value="@Model.Baslik" />
             </div>
         </div>
         <div class="form-group ">
-            <label for="cemail" class="control-label col-lg-2">Açıklama <span class="required">*</span></label>
+            <label for="Aciklama" class="control-label col-lg-2">Açıklama <span class="required">*</span></label>
             <div class="col-lg-10">
                 <textarea name="Aciklama" id="Aciklama" class="form-control kp-zengin-editor">@Model.Aciklama</textarea>
             </div>
         </div>
         <div class="form-group ">
-            <label for="curl" class="control-label col-lg-2">Önceki Resim</label>
+            <span class="control-label col-lg-2">Önceki Resim</span>
             <div class="col-lg-10">
-                <img src="@Model.ResimUrl" height="150" width="150" alt="" /> </div>
+                @if (!string.IsNullOrEmpty(Model.ResimUrl))
+                {
+                    <img class="kp-mevcut-resim" src="@Model.ResimUrl" alt="" />
+                }
+                else
+                {
+                    <span class="text-muted">Resim yok</span>
+                }
+            </div>
         </div>
         <div class="form-group ">
-            <label for="curl" class="control-label col-lg-2">Yeni Resim</label>
+            <label for="ResimUrl" class="control-label col-lg-2">Yeni Resim</label>
             <div class="col-lg-10">
                 <input class="form-control" id="ResimUrl" type="file" name="ResimUrl" accept=".jpg,.png,.jpeg" />
             </div>

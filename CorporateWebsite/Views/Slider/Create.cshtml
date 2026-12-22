@@ -16,7 +16,8 @@
         <div class="form-group">
             @Html.LabelFor(model => model.Baslik, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-                @Html.EditorFor(model => model.Baslik, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.EditorFor(model => model.Baslik, new { htmlAttributes = new { @class = "form-control", aria_describedby = "BaslikYardim" } })
+                <p class="help-block" id="BaslikYardim">En fazla 30 karakter. <span class="kp-sayac" data-sayac="Baslik" aria-hidden="true"></span></p>
                 @Html.ValidationMessageFor(model => model.Baslik, "", new { @class = "text-danger" })
             </div>
         </div>
@@ -24,7 +25,8 @@
         <div class="form-group">
             @Html.LabelFor(model => model.Aciklama, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-                @Html.EditorFor(model => model.Aciklama, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.EditorFor(model => model.Aciklama, new { htmlAttributes = new { @class = "form-control", aria_describedby = "AciklamaYardim" } })
+                <p class="help-block" id="AciklamaYardim">En fazla 150 karakter. <span class="kp-sayac" data-sayac="Aciklama" aria-hidden="true"></span></p>
                 @Html.ValidationMessageFor(model => model.Aciklama, "", new { @class = "text-danger" })
             </div>
         </div>
@@ -32,7 +34,8 @@
         <div class="form-group">
             @Html.LabelFor(model => model.ResimURL, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-            <input type="file"  name="ResimURL" class="form-control required" placeholder="Resim Seçiniz"/>
+                <input type="file" id="ResimURL" name="ResimURL" accept=".jpg,.jpeg,.png" class="form-control" aria-describedby="ResimURLYardim" />
+                <p class="help-block" id="ResimURLYardim">JPG ya da PNG, en fazla 4 MB. Yatay ve 4:3 oranına yakın bir resim seçin (ör. 1200×900 px); kenarları ekrana göre kırpılır. Resim eklemezseniz slaytta yalnızca metin görünür.</p>
                 @Html.ValidationMessageFor(model => model.ResimURL, "", new { @class = "text-danger" })
             </div>
         </div>

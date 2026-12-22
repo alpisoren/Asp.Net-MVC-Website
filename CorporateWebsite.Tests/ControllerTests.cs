@@ -86,6 +86,29 @@ namespace CorporateWebsite.Tests
         }
 
         [TestMethod]
+        public void Basarili_kayit_ve_silme_panelde_bildirim_birakir()
+        {
+            var ad = "Bildirim " + Guid.NewGuid().ToString("N").Substring(0, 6);
+            using (var c = Hazirla(new KategoriController()))
+            {
+                Assert.IsInstanceOfType(c.Create(new Kategori { KategoriAd = ad }), typeof(RedirectToActionResult));
+                StringAssert.Contains((string)c.TempData["Basari"], ad);
+            }
+
+            var yorumId = YorumEkle();
+            using (var c = Hazirla(new YorumController()))
+            {
+                Assert.IsInstanceOfType(c.Edit(yorumId, new Yorum { AdSoyad = "Test", Icerik = "y" }), typeof(RedirectToActionResult));
+                Assert.AreEqual("Yorum güncellendi.", c.TempData["Basari"]);
+            }
+            using (var c = Hazirla(new YorumController()))
+            {
+                Assert.IsInstanceOfType(c.DeleteConfirmed(yorumId), typeof(RedirectToActionResult));
+                Assert.AreEqual("Yorum silindi.", c.TempData["Basari"]);
+            }
+        }
+
+        [TestMethod]
         public void Kategori_gecersiz_formda_ayni_sayfa_hatayla_doner()
         {
             string ad;

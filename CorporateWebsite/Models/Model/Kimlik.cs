@@ -14,16 +14,16 @@ namespace CorporateWebsite.Models.Model
         public int KimlikId { get; set; }
 
         [DisplayName("Site Başlık")]
-        [Required, StringLength(100, ErrorMessage = "100 Karakter olmalıdır")]
+        [Required(ErrorMessage = "Site başlığı zorunludur"), StringLength(100, ErrorMessage = "100 Karakter olmalıdır")]
         public string Title { get; set; }
 
         [DisplayName("Anahtar Kelimeler")]
-        [Required, StringLength(200, ErrorMessage = "200 Karakter olmalıdır")]
+        [Required(ErrorMessage = "Anahtar kelimeler zorunludur"), StringLength(200, ErrorMessage = "200 Karakter olmalıdır")]
         public string Keywords { get; set; }
 
 
         [DisplayName("Site Açıklama")]
-        [Required, StringLength(300, ErrorMessage = "300 Karakter olmalıdır")]
+        [Required(ErrorMessage = "Site açıklaması zorunludur"), StringLength(300, ErrorMessage = "300 Karakter olmalıdır")]
         public string Description { get; set; }
 
 

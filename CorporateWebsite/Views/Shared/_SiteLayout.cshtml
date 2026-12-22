@@ -32,6 +32,7 @@
     string tamBaslik = string.IsNullOrEmpty(baslik) ? (kimlik?.Title ?? unvan) : baslik + " | " + unvan;
     ViewBag.TamBaslik = tamBaslik;
 
+    var sonYazilar = ViewBag.Blog as IEnumerable<CorporateWebsite.Models.Model.Blog>;
     string eposta = iletisim?.Eposta;
     string telefon = iletisim?.Telefon;
     string telefonLink = string.IsNullOrEmpty(telefon) ? null : "tel:" + System.Text.RegularExpressions.Regex.Replace(telefon, @"[^\d+]", "");
@@ -93,6 +94,8 @@
 
             <div class="kw-header-actions">
             <nav id="navbar" class="navbar" aria-label="Ana menü">
+                @* Düğme listeden önce: açılan menüde bir sonraki Tab ilk bağlantıya gider *@
+                <button type="button" class="bi bi-list mobile-nav-toggle" aria-label="Menüyü aç/kapat" aria-controls="navbar"></button>
                 <ul>
                     <li><a class="@aktifSinif("anasayfa")" aria-current="@aktifAria("anasayfa")" href="/">Ana Sayfa</a></li>
                     <li><a class="@aktifSinif("hakkimizda")" aria-current="@aktifAria("hakkimizda")" href="/Hakkimizda">Hakkımızda</a></li>
@@ -100,7 +103,6 @@
                     <li><a class="@aktifSinif("blog")" aria-current="@aktifAria("blog")" href="/BlogPost">Blog</a></li>
                     <li><a class="@aktifSinif("iletisim")" aria-current="@aktifAria("iletisim")" href="/Iletisim">İletişim</a></li>
                 </ul>
-                <button type="button" class="bi bi-list mobile-nav-toggle" aria-label="Menüyü aç/kapat" aria-controls="navbar"></button>
             </nav>
             <button type="button" class="kw-theme-toggle" data-tema-degistir aria-pressed="false" aria-label="Koyu temaya geç" title="Koyu temaya geç">
                 <i class="bi bi-moon-stars kw-icon-light" aria-hidden="true"></i>
@@ -192,15 +194,19 @@
                         </ul>
                     </div>
 
-                    <div class="col-lg-3 col-md-6 footer-links">
-                        <h2>Son yazılar</h2>
-                        <ul>
-                            @foreach (var item in ViewBag.Blog ?? new List<CorporateWebsite.Models.Model.Blog>())
-                            {
-                                <li><a href="@SeoHelper.BlogUrl(item.Baslik, item.BlogId)">@item.Baslik</a></li>
-                            }
-                        </ul>
-                    </div>
+                    @* Hata sayfaları yazıları yüklemez, yeni sitede yazı olmayabilir: boş başlık gösterilmez *@
+                    @if (sonYazilar != null && sonYazilar.Any())
+                    {
+                        <div class="col-lg-3 col-md-6 footer-links">
+                            <h2>Son yazılar</h2>
+                            <ul>
+                                @foreach (var item in sonYazilar)
+                                {
+                                    <li><a href="@SeoHelper.BlogUrl(item.Baslik, item.BlogId)">@item.Baslik</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
 
                     <div class="col-lg-3 col-md-6">
                         <h2>İletişim</h2>

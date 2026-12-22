@@ -30,6 +30,19 @@ namespace CorporateWebsite.Tests
         }
 
         [TestMethod]
+        public void Ozet_ara_basliklari_cumleye_yapistirmaz()
+        {
+            Assert.AreEqual("Portallar geliştiriyoruz. Her proje görüşmeyle başlar.",
+                MetinHelper.Ozet("<p>Portallar geliştiriyoruz.</p>\n<h2 class=\"x\">Nasıl <em>çalışıyoruz</em></h2>\n<p>Her proje görüşmeyle başlar.</p>"));
+        }
+
+        [TestMethod]
+        public void Ozet_yalnizca_baslik_varsa_basligi_gosterir()
+        {
+            Assert.AreEqual("Yakında", MetinHelper.Ozet("<h2>Yakında</h2>"));
+        }
+
+        [TestMethod]
         public void Ozet_null_ve_bos_icin_bos_doner()
         {
             Assert.AreEqual("", MetinHelper.Ozet(null));

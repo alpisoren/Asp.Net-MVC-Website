@@ -1,0 +1,12 @@
+﻿@model string
+@* Panel listelerinde yorum metni: onaylamadan önce tamamı okunabilsin. Uzun yorum iki satır görünür, dokununca açılır (panel.css .kp-yorum). *@
+@if ((Model ?? "").Length <= 160)
+{
+    <span class="kp-yorum">@Model</span>
+}
+else
+{
+    <details class="kp-yorum">
+        <summary><span class="kp-clamp">@Model</span><span class="kp-yorum-ac"></span></summary>
+    </details>
+}

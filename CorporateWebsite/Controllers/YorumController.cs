@@ -63,6 +63,7 @@ namespace CorporateWebsite.Controllers
             if (ModelState.IsValid)
             {
                 servis.Olustur(yorum);
+                TempData["Basari"] = "Yorum kaydedildi.";
                 return RedirectToAction("Index");
             }
             ViewBag.BlogId = servis.BlogSecimListesi(yorum.BlogId);
@@ -90,6 +91,7 @@ namespace CorporateWebsite.Controllers
                 {
                     return NotFound();
                 }
+                TempData["Basari"] = "Yorum güncellendi.";
                 return RedirectToAction("Index");
             }
             yorum.YorumId = id;
@@ -111,6 +113,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            TempData["Basari"] = "Yorum silindi.";
             return RedirectToAction("Index");
         }
 

@@ -35,7 +35,7 @@
         @Html.LabelFor(model => model.Description, htmlAttributes: new { @class = "control-label col-md-2" })
         <div class="col-md-10">
             <textarea name="Description" id="Description" class="form-control" rows="3" maxlength="300">@Model.Description</textarea>
-            
+            @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger" })
         </div>
     </div>
 
@@ -44,7 +44,7 @@
         @Html.LabelFor(model => model.LogoUrl, htmlAttributes: new { @class = "control-label col-md-2" })
         <div class="col-md-10">
 
-            <input type="file" name="LogoURL" accept=".png,.jpg,.jpeg" class="form-control" />
+            <input type="file" id="LogoUrl" name="LogoURL" accept=".png,.jpg,.jpeg" class="form-control" />
             @Html.ValidationMessageFor(model => model.LogoUrl, "", new { @class = "text-danger" })
         </div>
     </div>

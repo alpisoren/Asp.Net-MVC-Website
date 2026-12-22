@@ -38,6 +38,7 @@ namespace CorporateWebsite.Controllers
                 var sonuc = Servis.Olustur(model, ResimUrl);
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + model.Baslik + "\" hizmeti kaydedildi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -68,6 +69,7 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + model.Baslik + "\" hizmeti güncellendi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -91,6 +93,7 @@ namespace CorporateWebsite.Controllers
             {
                 return NotFound();
             }
+            TempData["Basari"] = "Hizmet silindi.";
             return RedirectToAction("Index");
         }
 

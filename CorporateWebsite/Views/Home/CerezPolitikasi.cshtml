@@ -16,23 +16,24 @@
                 Çerezler, ziyaret ettiğiniz sitelerin tarayıcınıza kaydettiği küçük metin dosyalarıdır.
             </p>
 
+            @* Telefonda satırlar alt alta dizilir (tema.css .kw-politika); display değişince kaybolan tablo anlamı role ile korunur *@
             <h2>Zorunlu çerezler</h2>
             <p>Sitenin güvenli çalışması için gereklidir; onayınıza bağlı değildir ve kapatılamaz.</p>
-            <table>
-                <thead><tr><th scope="col">Ad</th><th scope="col">Amaç</th><th scope="col">Süre</th></tr></thead>
-                <tbody>
-                    <tr><td><code>__RequestVerificationToken</code></td><td>Form gönderimlerini sahte isteklere karşı korur (iletişim ve yorum formları).</td><td>Tarayıcı kapanana kadar</td></tr>
-                    <tr><td><code>.KurumsalPanel</code></td><td>Yalnızca yönetim paneline giriş yapan site yöneticileri için oturum çerezi.</td><td>2 saat; "Beni hatırla" ile 14 gün</td></tr>
+            <table role="table">
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Ad</th><th role="columnheader" scope="col">Amaç</th><th role="columnheader" scope="col">Süre</th></tr></thead>
+                <tbody role="rowgroup">
+                    <tr role="row"><td role="cell" data-label="Ad"><code>__RequestVerificationToken</code></td><td role="cell" data-label="Amaç">Form gönderimlerini sahte isteklere karşı korur (iletişim ve yorum formları).</td><td role="cell" data-label="Süre">Tarayıcı kapanana kadar</td></tr>
+                    <tr role="row"><td role="cell" data-label="Ad"><code>.KurumsalPanel</code></td><td role="cell" data-label="Amaç">Yalnızca yönetim paneline giriş yapan site yöneticileri için oturum çerezi.</td><td role="cell" data-label="Süre">2 saat; "Beni hatırla" ile 14 gün</td></tr>
                 </tbody>
             </table>
 
             <h2>Tarayıcıda saklanan tercihler</h2>
             <p>Çerez değildir; yalnızca sizin tarayıcınızda tutulur ve sunucuya gönderilmez.</p>
-            <table>
-                <thead><tr><th scope="col">Ad</th><th scope="col">Amaç</th></tr></thead>
-                <tbody>
-                    <tr><td><code>kw-tema</code></td><td>Açık / koyu tema seçiminiz.</td></tr>
-                    <tr><td><code>kw-cerez</code></td><td>Analitik çerezlere verdiğiniz onay ya da ret.</td></tr>
+            <table role="table">
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Ad</th><th role="columnheader" scope="col">Amaç</th></tr></thead>
+                <tbody role="rowgroup">
+                    <tr role="row"><td role="cell" data-label="Ad"><code>kw-tema</code></td><td role="cell" data-label="Amaç">Açık / koyu tema seçiminiz.</td></tr>
+                    <tr role="row"><td role="cell" data-label="Ad"><code>kw-cerez</code></td><td role="cell" data-label="Amaç">Analitik çerezlere verdiğiniz onay ya da ret.</td></tr>
                 </tbody>
             </table>
 
@@ -44,11 +45,11 @@
                     <strong>yalnızca onay vermeniz hâlinde</strong> Google Analytics kullanılır. Onay vermezseniz Google'a hiçbir istek gönderilmez.
                     Reklam ve kişiselleştirilmiş reklam özellikleri kapalıdır.
                 </p>
-                <table>
-                    <thead><tr><th scope="col">Ad</th><th scope="col">Sağlayıcı</th><th scope="col">Amaç</th><th scope="col">Süre</th></tr></thead>
-                    <tbody>
-                        <tr><td><code>_ga</code></td><td>Google</td><td>Ziyaretçileri ayırt etmek (anonim istatistik)</td><td>2 yıl</td></tr>
-                        <tr><td><code>_ga_*</code></td><td>Google</td><td>Oturum durumunu korumak</td><td>2 yıl</td></tr>
+                <table role="table">
+                    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Ad</th><th role="columnheader" scope="col">Sağlayıcı</th><th role="columnheader" scope="col">Amaç</th><th role="columnheader" scope="col">Süre</th></tr></thead>
+                    <tbody role="rowgroup">
+                        <tr role="row"><td role="cell" data-label="Ad"><code>_ga</code></td><td role="cell" data-label="Sağlayıcı">Google</td><td role="cell" data-label="Amaç">Ziyaretçileri ayırt etmek (anonim istatistik)</td><td role="cell" data-label="Süre">2 yıl</td></tr>
+                        <tr role="row"><td role="cell" data-label="Ad"><code>_ga_*</code></td><td role="cell" data-label="Sağlayıcı">Google</td><td role="cell" data-label="Amaç">Oturum durumunu korumak</td><td role="cell" data-label="Süre">2 yıl</td></tr>
                     </tbody>
                 </table>
                 <p>

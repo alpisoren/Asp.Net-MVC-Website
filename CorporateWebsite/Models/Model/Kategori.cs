@@ -13,7 +13,7 @@ namespace CorporateWebsite.Models.Model
         [Key]
         public int KategoriId { get; set; }
 
-        [Required, StringLength(50, ErrorMessage = "50 Karakter olmalıdır")]
+        [Required(ErrorMessage = "Kategori adı zorunludur"), StringLength(50, ErrorMessage = "50 Karakter olmalıdır")]
         [DisplayName("Kategori Adı")]
         public string KategoriAd { get; set; }
 

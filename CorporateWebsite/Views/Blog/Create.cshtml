@@ -12,7 +12,7 @@
      @Html.AntiForgeryToken()
      @Html.ValidationSummary(true, "", new { @class = "text-danger" })
         <div class="form-group ">
-            <label for="cname" class="control-label col-lg-2">Başlık <span class="required">*</span></label>
+            <label for="Baslik" class="control-label col-lg-2">Başlık <span class="required">*</span></label>
             <div class="col-lg-10">
                 <input class="form-control" id="Baslik" name="Baslik" maxlength="200" type="text" required value="@Model.Baslik" />
                 @Html.ValidationMessageFor(model => model.Baslik, "", new { @class = "text-danger" })
@@ -20,7 +20,7 @@
         </div>
 
         <div class="form-group ">
-            <label for="cemail" class="control-label col-lg-2">Kategori <span class="required">*</span></label>
+            <label for="KategoriId" class="control-label col-lg-2">Kategori</label>
             <div class="col-lg-10">
                 @Html.DropDownList("KategoriId", null, "(Kategorisiz)", new { @class = "form-control" })
                 @Html.ValidationMessageFor(model => model.KategoriId, "", new { @class = "text-danger" })
@@ -30,14 +30,14 @@
     @await Html.PartialAsync("_BlogEkAlanlar", Model)
 
         <div class="form-group ">
-            <label for="curl" class="control-label col-lg-2">İçerik </label>
+            <label for="Icerik" class="control-label col-lg-2">İçerik</label>
             <div class="col-lg-10">
                 <textarea class="form-control kp-zengin-editor" name="Icerik" id="Icerik">@Model.Icerik</textarea>
             </div>
         </div>
 
         <div class="form-group ">
-            <label for="cname" class="control-label col-lg-2">Resim</label>
+            <label for="ResimURL" class="control-label col-lg-2">Resim</label>
             <div class="col-lg-10">
                 <input class="form-control" id="ResimURL" name="ResimURL" type="file" accept=".jpg,.jpeg,.png" />
             </div>

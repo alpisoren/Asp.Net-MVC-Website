@@ -42,6 +42,7 @@ namespace CorporateWebsite.Controllers
                 var sonuc = servis.Olustur(kategori);
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + kategori.KategoriAd + "\" kategorisi kaydedildi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
@@ -68,6 +69,7 @@ namespace CorporateWebsite.Controllers
                 }
                 if (sonuc.Basarili)
                 {
+                    TempData["Basari"] = "\"" + kategori.KategoriAd + "\" kategorisi güncellendi.";
                     return RedirectToAction("Index");
                 }
                 sonuc.ModelStateAktar(ModelState);
