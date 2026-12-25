@@ -196,7 +196,7 @@ Her push (`master`) ve pull request'te GitHub Actions ([`.github/workflows/ci.ym
 ## Güvenlik notları
 
 - Panel oturumu şifreli, `HttpOnly` bir çerezle tutulur (`.KurumsalPanel`, ASP.NET Core cookie authentication). "Beni hatırla" 14 gün; yetki her istekte veritabanından okunur.
-- Çerez/CSRF şifreleme anahtarları `App_Data/Keys` altında (Windows'ta DPAPI ile şifreli). Birden fazla sunucuda bu klasör paylaşılmalıdır.
+- Çerez/CSRF şifreleme anahtarları veritabanında (`DataProtectionKeys` tablosu). Aynı veritabanına bağlanan bütün sunucular aynı anahtarları kullanır; veritabanı yedekleri bu anahtarları da içerir, güvenli yerde saklayın.
 - Canlıda HTTPS zorunlu (HSTS); çerezler yalnızca HTTPS üzerinden gider.
 - Şifre değişince (sıfırlama ya da panelden) o hesabın açık oturumları bir sonraki istekte düşer: çerezdeki damga, şifre hash'inden türetilir ve her istekte karşılaştırılır.
 - Art arda 5 hatalı şifre hesabı 10 dakika kilitler; kilit veritabanında tutulur. Kayıtlı olmayan e-postayla denemede de şifre doğrulaması kadar süre harcanır (yanıt süresinden hesap tespit edilemez).
